@@ -1,0 +1,22 @@
+import {useState,useEffect} from 'react';
+import { BellPlus, Plus, Trash2 } from 'lucide-react';
+import {Dialog,DialogContent,DialogHeader,DialogTitle,DialogDescription} from './ui/dialog';
+import {Button} from './ui/button';
+import {Input} from './ui/input';
+import {Textarea} from './ui/textarea';
+import {Label} from './ui/label';
+import {readPushPreferences,pushApi} from '@/lib/webPush';
+import {toast} from 'sonner';
+export function ReminderButton(){
+ const [enabled,setEnabled]=useState(()=>readPushPreferences().enabled);const [open,setOpen]=useState(false);const [title,setTitle]=useState('');const [description,setDescription]=useState('');const [times,setTimes]=useState([{date:'',time:''}]);const [reminders,setReminders]=useState<any[]>([]);const [editing,setEditing]=useState<string|undefined>();const [busy,setBusy]=useState(false);
+ useEffect(()=>{const fn=()=>setEnabled(readPushPreferences().enabled);window.addEventListener('pushPreferencesUpdated',fn);return()=>window.removeEventListener('pushPreferencesUpdated',fn);},[]);
+ const load=async()=>{try{const d=await pushApi({action:'list-reminders'});setReminders(d.reminders||[]);}catch{toast.error('Could not load reminders. Sign in and try again.');}};
+ const save=async()=>{const alert_times=times.map(t=>new Date(`${t.date}T${t.time}:00`));if(!title.trim()||alert_times.some(d=>!Number.isFinite(d.getTime())||d<=new Date())){toast.error('Enter a title and future date/time for each alert.');return;}setBusy(true);try{await pushApi({action:'save-reminder',id:editing,title:title.trim(),description,alert_times:alert_times.map(d=>d.toISOString())});window.dispatchEvent(new Event('remindersUpdated'));toast.success('Reminder saved');setOpen(false);}catch{toast.error('Could not save reminder. Try again.');}finally{setBusy(false);}};
+ if(!enabled)return null;
+ return <><Button variant="outline" onClick={()=>{setTitle('');setDescription('');setTimes([{date:'',time:''}]);setEditing(undefined);setOpen(true);load();}}><BellPlus className="h-4 w-4 mr-2"/>Add Reminder</Button><Dialog open={open} onOpenChange={setOpen}><DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto"><DialogHeader><DialogTitle>{editing?'Edit Reminder':'Add Reminder'}</DialogTitle><DialogDescription>One reminder, one or several alert times. No duration. Times use this device’s local timezone and are saved in UTC.</DialogDescription></DialogHeader>
+ <Label htmlFor="reminder-title">Title</Label><Input id="reminder-title" maxLength={200} value={title} onChange={e=>setTitle(e.target.value)}/><Label htmlFor="reminder-description">Description</Label><Textarea id="reminder-description" maxLength={5000} value={description} onChange={e=>setDescription(e.target.value)}/>
+ {times.map((t,i)=><div key={i} className="flex flex-wrap sm:flex-nowrap gap-2"><Input aria-label={`Reminder date ${i+1}`} type="date" value={t.date} onChange={e=>setTimes(times.map((v,n)=>n===i?{...v,date:e.target.value}:v))}/><Input aria-label={`Reminder time ${i+1}`} type="time" value={t.time} onChange={e=>setTimes(times.map((v,n)=>n===i?{...v,time:e.target.value}:v))}/>{times.length>1&&<Button variant="ghost" size="icon" aria-label={`Remove alert ${i+1}`} onClick={()=>setTimes(times.filter((_,n)=>n!==i))}><Trash2 className="h-4 w-4"/></Button>}</div>)}
+ <Button variant="outline" disabled={times.length>=30} onClick={()=>setTimes([...times,{date:'',time:''}])}><Plus className="h-4 w-4 mr-2"/>Add alert time</Button><Button disabled={busy} onClick={save}>{busy?'Saving…':'Save Reminder'}</Button>
+ {reminders.length>0&&<div className="space-y-2 border-t pt-3"><h3 className="font-medium">Saved reminders</h3>{reminders.map(r=><div key={r.id} className="flex items-center justify-between gap-2"><button className="text-sm text-left underline" onClick={()=>{setEditing(r.id);setTitle(r.title);setDescription(r.description);setTimes(r.alert_times.map((s:string)=>{const d=new Date(s);const local=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString();return {date:local.slice(0,10),time:local.slice(11,16)};}));}}>{r.title} · {r.alert_times.length} alert(s)</button><Button variant="ghost" size="icon" aria-label={`Delete reminder ${r.title}`} onClick={async()=>{try{await pushApi({action:'delete-reminder',id:r.id});await load();window.dispatchEvent(new Event('remindersUpdated'));}catch{toast.error('Could not delete reminder');}}}><Trash2 className="h-4 w-4"/></Button></div>)}</div>}
+ </DialogContent></Dialog></>;
+}
