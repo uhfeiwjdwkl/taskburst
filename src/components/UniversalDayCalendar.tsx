@@ -48,6 +48,7 @@ interface UniversalDayCalendarProps {
   onStartSubtask?: (subtask: Subtask, task: Task) => void;
   onListClick?: (list: List) => void;
   onListItemClick?: (item: ListItem, list: List) => void;
+  onPartialSlotClick?: (slot: PartialSlot) => void;
   showCard?: boolean;
   className?: string;
   selectedTimetableId?: string;
@@ -92,6 +93,7 @@ export const UniversalDayCalendar = ({
   onStartSubtask,
   onListClick,
   onListItemClick,
+  onPartialSlotClick,
   showCard = true,
   className,
   selectedTimetableId,
@@ -511,7 +513,8 @@ export const UniversalDayCalendar = ({
         break;
       case 'partial':
         // A partial slot is its own calendar entity — open its dedicated editor.
-        setEditingSlot(item.data.slot);
+        if (onPartialSlotClick) onPartialSlotClick(item.data.slot);
+        else setEditingSlot(item.data.slot);
         break;
     }
   };

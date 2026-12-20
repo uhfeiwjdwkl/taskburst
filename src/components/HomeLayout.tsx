@@ -25,7 +25,17 @@ const builtInNames: Record<string, string> = { timer: 'Timer', calendar: 'Day ca
 const sizeToCols: Record<string, number> = { small: 2, half: 3, full: 6 };
 
 function readJson<T>(key: string, fallback: T): T {
-  try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return v ?? fallback; } catch { return fallback; }
+  try {
+    const value = JSON.parse(localStorage.getItem(key) || 'null');
+    // Stored collections can contain a legacy object or an incomplete import.
+    // A TypeScript array annotation does not validate parsed JSON at runtime.
+    if (Array.isArray(fallback)) {
+      return (Array.isArray(value)
+        ? value.filter(item => item !== null && typeof item === 'object' && !Array.isArray(item))
+        : fallback) as T;
+    }
+    return value ?? fallback;
+  } catch { return fallback; }
 }
 
 function loadWidgets(): Widget[] {
@@ -131,12 +141,13 @@ function CustomWidget({ kind }: { kind: string }) {
   if (type === 'list') {
     const list = readJson<any[]>('lists', []).find(l => l.id === ref);
     if (!list) return <Card className="p-4 text-sm text-muted-foreground">This list no longer exists.</Card>;
+    const items = Array.isArray(list.items) ? list.items.filter(item => item && typeof item === 'object') : [];
     return (
       <Card className="p-4 h-full overflow-auto">
         <button className="font-semibold text-lg mb-2 hover:underline" onClick={() => navigate('/lists')}>{list.name}</button>
         <ul className="space-y-1 text-sm">
-          {(list.items || []).map((item: any) => <li key={item.id} className={cn(item.completed && 'line-through text-muted-foreground')}>{item.title || item.text || item.name}</li>)}
-          {!(list.items || []).length && <li className="text-muted-foreground">No items</li>}
+          {items.map((item: any) => <li key={item.id} className={cn(item.completed && 'line-through text-muted-foreground')}>{item.title || item.text || item.name}</li>)}
+          {!items.length && <li className="text-muted-foreground">No items</li>}
         </ul>
       </Card>
     );
