@@ -135,6 +135,131 @@ export type Database = {
         }
         Relationships: []
       }
+      taskburst_push_devices: {
+        Row: {
+          created_at: string
+          device_id: string
+          enabled: boolean
+          id: string
+          origin: string
+          preferences: NonNullable<Json>
+          token: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          device_id: string
+          enabled?: boolean
+          id?: string
+          origin: string
+          preferences?: NonNullable<Json>
+          token: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          device_id?: string
+          enabled?: boolean
+          id?: string
+          origin?: string
+          preferences?: NonNullable<Json>
+          token?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      taskburst_push_queue: {
+        Row: {
+          alert_at: string
+          attempts: number
+          created_at: string
+          device_id: string
+          entity_key: string
+          id: string
+          kind: string
+          next_attempt_at: string
+          path: string
+          sent_at: string | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          alert_at: string
+          attempts?: number
+          created_at?: string
+          device_id: string
+          entity_key: string
+          id?: string
+          kind: string
+          next_attempt_at?: string
+          path?: string
+          sent_at?: string | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          alert_at?: string
+          attempts?: number
+          created_at?: string
+          device_id?: string
+          entity_key?: string
+          id?: string
+          kind?: string
+          next_attempt_at?: string
+          path?: string
+          sent_at?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "taskburst_push_queue_device_id_fkey"
+            columns: ["device_id"]
+            isOneToOne: false
+            referencedRelation: "taskburst_push_devices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      taskburst_reminders: {
+        Row: {
+          alert_times: string[]
+          created_at: string
+          description: string
+          id: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          alert_times: string[]
+          created_at?: string
+          description?: string
+          id?: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          alert_times?: string[]
+          created_at?: string
+          description?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -152,6 +277,10 @@ export type Database = {
       kommenszlapf_sync_push: {
         Args: { p_app: string; p_changes: Json; p_device: string }
         Returns: Json
+      }
+      taskburst_replace_push_queue: {
+        Args: { p_device: string; p_items: Json }
+        Returns: undefined
       }
     }
     Enums: {
