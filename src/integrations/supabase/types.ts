@@ -23,6 +23,7 @@ export type Database = {
           user_id: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -50,6 +51,7 @@ export type Database = {
           request_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           app: string
           created_at?: string
@@ -83,6 +85,7 @@ export type Database = {
           user_id: string
           value: Json | null
         }
+        ComputedFields: never
         Insert: {
           app: string
           change_id?: string | null
@@ -115,17 +118,18 @@ export type Database = {
       }
       noventrum_state: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          data?: Json
+          data?: NonNullable<Json>
           updated_at?: string
           user_id: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           updated_at?: string
           user_id?: string
         }
@@ -136,7 +140,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      kommenszlapf_cleanup_unverified: { Args: never; Returns: undefined }
+      kommenszlapf_cleanup_unverified: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       kommenszlapf_sync_gc: { Args: { p_app: string }; Returns: undefined }
       kommenszlapf_sync_pull: {
         Args: { p_app: string; p_limit?: number; p_since?: number }
