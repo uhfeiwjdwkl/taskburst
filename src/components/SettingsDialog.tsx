@@ -1,3 +1,4 @@
+import { NotificationSettings } from './NotificationSettings';
 import { DEFAULT_DUE_BANDS } from '@/lib/dueBands';
 import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -272,6 +273,7 @@ export const SettingsDialog = ({ open, onClose }: SettingsDialogProps) => {
 
         <div className="flex-1 overflow-y-auto pr-4" style={{ maxHeight: 'calc(85vh - 120px)' }}>
           <div className="space-y-6 pb-4">
+            <NotificationSettings />
             {/* Appearance Section */}
             <div className="space-y-4">
               <h3 className="text-lg font-semibold">Appearance</h3>

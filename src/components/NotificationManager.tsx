@@ -2,7 +2,7 @@ import {useEffect,useState} from 'react';
 import {Bell,X} from 'lucide-react';
 import {Button} from './ui/button';
 import {NotificationSettings} from './NotificationSettings';
-import {readPushPreferences,pushConfigured,pushApi,pushDeviceId,listenForPush} from '@/lib/webPush';
+import {readPushPreferences,pushConfigured,pushApi,pushDeviceId,listenForPush,loadPushConfiguration} from '@/lib/webPush';
 import {collectNotificationAlerts,NOTIFICATION_DATA_KEYS,notificationFingerprint,readItemAlertRules} from '@/lib/notificationRules';
 import {readArray} from '@/lib/safeStore';
 import {useKommenszlapfAuth} from '@/lib/kommenszlapfAuth';
@@ -13,13 +13,13 @@ export function NotificationManager(){
  useEffect(()=>{
   if(!user)return;let stopped=false;let fingerprint='';let sending=false;
   const refresh=async()=>{
-   const prefs=readPushPreferences();if(!prefs.enabled||!pushConfigured()||sending)return;
+   const prefs=readPushPreferences();if(!prefs.enabled||sending)return;if(!pushConfigured()&&!await loadPushConfiguration())return;
    const snapshot=Object.fromEntries(NOTIFICATION_DATA_KEYS.map(k=>[k,readArray(k)]));const value=notificationFingerprint(snapshot)+JSON.stringify(prefs)+JSON.stringify(readItemAlertRules());
    if(value===fingerprint)return;sending=true;
    try{await pushApi({action:'sync',device_id:pushDeviceId(),preferences:prefs,items:collectNotificationAlerts(snapshot,prefs)});if(!stopped)fingerprint=value;}catch{/* Keep the last successful queue. Retry on next change/15 minute check. */}finally{sending=false;}
   };
   const reminderRefresh=()=>{fingerprint='';refresh();};
-  const events=['storage','calendarEventsUpdated','partialScheduleUpdated','listItemsUpdated','pushPreferencesUpdated','itemAlertRulesUpdated'];
+  const events=['storage','calendarEventsUpdated','partialScheduleUpdated','listItemsUpdated','pushPreferencesUpdated','itemAlertRulesUpdated','tasksUpdated','listsUpdated','assessmentsUpdated','projectsUpdated'];
   events.forEach(e=>window.addEventListener(e,refresh));window.addEventListener('remindersUpdated',reminderRefresh);window.addEventListener('focus',refresh);
   const check=setInterval(refresh,5000);const rollover=setInterval(reminderRefresh,15*60000);refresh();
   let unsubscribe=()=>{};listenForPush(title=>toast(title,{icon:<Bell className="h-4 w-4"/>})).then(fn=>{if(stopped)fn();else unsubscribe=fn;});

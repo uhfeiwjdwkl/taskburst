@@ -1,3 +1,4 @@
+import { ItemNotificationMenu } from './ItemNotificationMenu';
 import { ConfirmDelete } from './ConfirmDeleteButton';
 import { useState } from 'react';
 import { Subtask } from '@/types/subtask';
@@ -74,6 +75,7 @@ export const SubtaskFullDetailsDialog = ({
             <X className="h-4 w-4" />
           </Button>
         </DialogHeader>
+          <ItemNotificationMenu entityKey={`subtask:${subtask.id}`} />
 
         <div className="space-y-4 py-4">
           <div className="flex items-start justify-between gap-2">

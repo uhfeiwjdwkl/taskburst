@@ -1,3 +1,4 @@
+import { ReminderButton } from '@/components/ReminderButton';
 import { BulkAttributeEditor } from '@/components/BulkAttributeEditor';
 import { taskBulkFields, applyBulkPatch } from '@/lib/bulkEditing';
 import { HomeLayout, HomeWidget } from '@/components/HomeLayout';
@@ -428,6 +429,7 @@ const Index = () => {
               Export All
             </Button>
             <ImportAllButton onImport={() => window.location.reload()} />
+            <ReminderButton />
             <Button variant="outline" onClick={() => setAddEventOpen(true)}>
               <Plus className="h-4 w-4 mr-2" />Add Event
             </Button>

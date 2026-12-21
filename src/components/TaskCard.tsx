@@ -1,3 +1,4 @@
+import { DescriptionIndicator } from './DescriptionIndicator';
 import { removeSubtask } from '@/lib/itemDeletion';
 import { contrastingTextToken } from '@/lib/dueBands';
 import { getDuePill, DEFAULT_DUE_BANDS } from '@/lib/dueBands';
@@ -74,7 +75,7 @@ const TaskCard = ({ task, onStartFocus, onShowDetails, onEdit, onComplete, onDel
             {(task as any).flagged && (
               <Flag className="h-4 w-4 shrink-0 text-red-500 fill-red-500" aria-label="Flagged" />
             )}
-            <h3 className="font-semibold text-lg truncate">{task.name}</h3>
+            <h3 className="font-semibold text-lg truncate">{task.name}</h3><DescriptionIndicator text={task.description} />
             <Badge className={importanceColors[task.importance]}>
               {getPriorityLabel(task.importance)}
             </Badge>
@@ -200,7 +201,7 @@ const TaskCard = ({ task, onStartFocus, onShowDetails, onEdit, onComplete, onDel
                       />
                       <span className={cn("flex-1 truncate", subtask.completed && "line-through")}>
                         {subtask.title}
-                      </span>
+                      </span><DescriptionIndicator text={subtask.description} />
                       {subtask.estimatedMinutes && subtask.estimatedMinutes > 0 && (
                         <span className="text-xs text-muted-foreground">{subtask.estimatedMinutes}m</span>
                       )}

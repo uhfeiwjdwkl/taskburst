@@ -1,3 +1,4 @@
+import { DescriptionIndicator } from './DescriptionIndicator';
 import { useState, useEffect, useMemo, useRef, Fragment } from 'react';
 import { eventTimingLabel, MIN_EVENT_MINUTES, timelinePixelsPerMinute, displayEventMinutes, isCompactEvent } from '@/lib/eventTiming';
 import { Task } from '@/types/task';
@@ -685,7 +686,7 @@ export const UniversalDayCalendar = ({
               onClick={() => handleItemClick(item)}
             >
               <div className="w-2 h-2 rounded-full" style={{ backgroundColor: item.color || 'hsl(var(--primary))' }} />
-              <span className="font-medium truncate">{item.title}</span>
+              <span className="font-medium truncate">{item.title}</span><DescriptionIndicator text={item.data?.description || item.data?.notes || item.data?.subtask?.description || item.data?.item?.notes || item.data?.slot?.note} />
               {item.type === 'subtask' && onStartSubtask && (
                 <Button size="sm" variant="ghost" className="ml-auto h-6 px-2" onClick={(e) => {
                   e.stopPropagation();
@@ -835,7 +836,7 @@ export const UniversalDayCalendar = ({
                     {item.completed && <CheckCircle2 className="h-3 w-3 text-green-600 flex-shrink-0" />}
                     <span className={cn("text-xs leading-4 font-medium truncate min-w-0", item.completed && "line-through")}>
                       {item.title}
-                    </span>
+                    </span><DescriptionIndicator text={item.data?.description || item.data?.notes || item.data?.subtask?.description || item.data?.item?.notes || item.data?.slot?.note} />
                     {compact && <span className="text-[10px] leading-4 text-muted-foreground flex-shrink-0">{formatTimeTo12Hour(item.time)}</span>}
                     {item.type === 'subtask' && !item.completed && onStartSubtask && (
                       <Button size="sm" variant="ghost" className="ml-auto h-5 w-5 p-0 flex-shrink-0" onClick={(e) => {

@@ -37,7 +37,7 @@
 - [ ] Travel time: dotted, faded, no emoji, in time views
 - [ ] Default task time 0m (setting); stopwatch bar only after first timer use, show spent mins
 
-- [ ] Web push: connect Firebase after a project owner is assigned; then activate and verify background dispatch
-- [ ] Device notification controls, default opt-in prompt, multi-time reminders and Home/Calendar buttons
-- [ ] Global and per-item multiple/custom alert times (default at start)
-- [ ] Description indicators on item cards
+- [ ] Web push: waiting for VAPID key pair; activate scheduled background dispatcher and verify iOS/Windows delivery
+- [x] Device notification controls, opt-in suggestion, multi-time reminder editor and Home/Calendar entry points
+- [x] Global and per-item multiple/custom alert times (default at start)
+- [x] Description indicators on task/subtask cards and calendar event/session cards

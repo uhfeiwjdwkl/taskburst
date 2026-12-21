@@ -1,3 +1,4 @@
+import { ItemNotificationMenu } from './ItemNotificationMenu';
 import { useAppSettings } from '@/hooks/useAppSettings';
 import { eventTimingLabel, eventDuration, clockMinutes, timelinePixelsPerMinute } from '@/lib/eventTiming';
 import { deleteStoredEntity } from '@/lib/itemDeletion';
@@ -64,6 +65,7 @@ const EventDetailsViewDialog = ({ event, open, onClose, onEdit, onDuplicate, onD
         <DialogHeader>
           <DialogTitle>Event Details</DialogTitle>
         </DialogHeader>
+          <ItemNotificationMenu entityKey={`event:${event.id}`} />
 
         <div className="space-y-4 py-4">
           <div>

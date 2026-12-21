@@ -1,3 +1,4 @@
+import { ItemNotificationMenu } from './ItemNotificationMenu';
 import { ResultPartFields } from '@/components/ResultPartFields';
 import { emptyResultPart, resolveResultPart } from '@/lib/resultParts';
 import { Textarea } from '@/components/ui/textarea';
@@ -168,6 +169,7 @@ export const AssessmentDetailsDialog = ({
             </Button>
           </div>
         </DialogHeader>
+          <ItemNotificationMenu entityKey={`assessment:${a.id}`} />
 
         <div className={`space-y-4 py-2 ${editing && a.result.flagged ? '[&_label]:text-primary [&_input]:border-primary [&_textarea]:border-primary [&_button[role=combobox]]:border-primary' : ''}`}>
           {/* Editing fields */}

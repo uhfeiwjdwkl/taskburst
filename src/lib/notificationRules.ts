@@ -63,7 +63,7 @@ export function collectNotificationAlerts(snapshot: NotificationSnapshot, prefs:
       let week=1;
       if(t.type==='fortnightly' && t.fortnightStartDate) { const start=new Date(`${t.fortnightStartDate.slice(0,10)}T12:00:00`); const diff=Math.round((new Date(`${date}T12:00:00`).getTime()-start.getTime())/86400000); week=((Math.floor(diff/7)%2)+2)%2+1; }
       array(snapshot.flexibleTimetableEvents).filter(e=>e.timetableId===t.id && e.dayIndex===col && (!e.week||e.week===week)).forEach(e=>add('timetable',e.id,e.title,date,e.startTime));
-      if(t.mode==='rigid') array(t.rows).forEach((r,index)=> { const c=t.cells?.[`${index}-${col}`]; if(c && !c.hidden && (!c.week||c.week===week)) { const title=array(c.fields).join(' · '); if(title.trim())add('timetable',`${t.id}-${index}-${col}`,title,date,r.startTime); } });
+      if(t.mode==='rigid') array(t.rows).forEach((r,index)=> { const c=t.cells?.[`${index}-${col}`]; if(c && !c.hidden && (!c.week||c.week===week)) { const title=array(c.fields).join(' · '); if(title.trim())add('timetable',`${t.id}-${index}-${col}`,title,date,r.startTime || r.time); } });
     });
   }
   return alerts.sort((a,b)=>a.alert_at.localeCompare(b.alert_at)).slice(0,2000);

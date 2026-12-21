@@ -1,3 +1,4 @@
+import { ItemNotificationMenu } from './ItemNotificationMenu';
 import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -50,6 +51,7 @@ export const ProjectDetailsDialog = ({ open, onClose, project, tasks, onEdit }: 
         <DialogHeader>
           <DialogTitle>{project.title}</DialogTitle>
         </DialogHeader>
+          <ItemNotificationMenu entityKey={`project:${project.id}`} />
 
         <div className="space-y-4">
           {project.description && (

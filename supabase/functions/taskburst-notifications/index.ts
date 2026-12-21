@@ -3,6 +3,8 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3';
 const preferences=z.object({enabled:z.boolean(),leadMinutes:z.number().int().min(0).max(1440),offsets:z.array(z.number().int().min(0).max(10080)).max(10).optional(),allDayTime:z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),kinds:z.record(z.boolean())});
 const schema=z.discriminatedUnion('action',[
+ z.object({action:z.literal('config')}),
+ z.object({action:z.literal('preferences'),device_id:z.string().uuid(),preferences}),
  z.object({action:z.literal('register'),device_id:z.string().uuid(),token:z.string().min(1).max(4096),preferences,origin:z.string().url()}),
  z.object({action:z.literal('disable'),device_id:z.string().uuid()}),
  z.object({action:z.literal('sync'),device_id:z.string().uuid(),preferences,items:z.array(z.object({entity_key:z.string().min(1).max(250),kind:z.enum(['task','subtask','event','recurring','assessment','list','listItem','partial','timetable','project','reminder']),title:z.string().min(1).max(200),alert_at:z.string().datetime()})).max(2000)}),
@@ -15,10 +17,12 @@ Deno.serve(async req=>{
  if(req.method==='OPTIONS')return new Response('ok',{headers:corsHeaders});
  if(req.method!=='POST')return reply({error:'Method not allowed'},405);
  try {
+  const raw=await req.json();
+  if(raw?.action==='config')return reply({publicKey:Deno.env.get('WEB_PUSH_VAPID_PRIVATE_KEY') ? Deno.env.get('WEB_PUSH_VAPID_PUBLIC_KEY') || '' : ''});
   const auth=req.headers.get('Authorization');if(!auth?.startsWith('Bearer '))return reply({error:'Sign in required'},401);
   const userClient=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_ANON_KEY')!,{global:{headers:{Authorization:auth}}});
   const {data,error}=await userClient.auth.getClaims(auth.slice(7));if(error||!data?.claims?.sub)return reply({error:'Sign in required'},401);
-  const uid=data.claims.sub;const input=schema.safeParse(await req.json());if(!input.success)return reply({error:input.error.flatten()},400);
+  const uid=data.claims.sub;const input=schema.safeParse(raw);if(!input.success)return reply({error:input.error.flatten()},400);
   const key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');if(!key)return reply({error:'Notification server is not configured'},503);
   const db=createClient(Deno.env.get('SUPABASE_URL')!,key);const b=input.data;
   if(b.action==='list-reminders'){const r=await db.from('taskburst_reminders').select('*').eq('user_id',uid).order('created_at',{ascending:false});if(r.error)throw r.error;return reply({reminders:r.data});}
@@ -28,7 +32,15 @@ Deno.serve(async req=>{
    const r=b.id?await db.from('taskburst_reminders').update(record).eq('id',b.id).eq('user_id',uid).select().single():await db.from('taskburst_reminders').insert(record).select().single();if(r.error)throw r.error;return reply({reminder:r.data});
   }
   if(b.action==='delete-reminder'){const r=await db.from('taskburst_reminders').delete().eq('id',b.id).eq('user_id',uid);if(r.error)throw r.error;const q=await db.from('taskburst_push_queue').delete().eq('user_id',uid).eq('entity_key',`reminder:${b.id}`).is('sent_at',null);if(q.error)throw q.error;return reply({ok:true});}
+  if(b.action==='config')return reply({error:'Invalid request'},400);
+  if(b.action==='preferences'){const r=await db.from('taskburst_push_devices').update({preferences:b.preferences}).eq('user_id',uid).eq('device_id',b.device_id);if(r.error)throw r.error;return reply({ok:true});}
   if(b.action==='register'){
+   let subscription;try{subscription=JSON.parse(b.token);}catch{return reply({error:'Invalid push subscription'},400);}
+   const valid=z.object({endpoint:z.string().url(),keys:z.object({p256dh:z.string().min(1).max(200),auth:z.string().min(1).max(200)})}).safeParse(subscription);
+   if(!valid.success)return reply({error:'Invalid push subscription'},400);
+   const endpoint=new URL(valid.data.endpoint);
+   const hosts=['fcm.googleapis.com','updates.push.services.mozilla.com','web.push.apple.com'];
+   if(endpoint.protocol!=='https:'||!(hosts.includes(endpoint.hostname)||endpoint.hostname.endsWith('.notify.windows.com')))return reply({error:'Unsupported push service'},400);
    const origin=new URL(b.origin);if(origin.protocol!=='https:'&&origin.hostname!=='localhost')return reply({error:'Secure app origin required'},400);
    const r=await db.from('taskburst_push_devices').upsert({user_id:uid,device_id:b.device_id,token:b.token,enabled:true,preferences:b.preferences,origin:origin.origin},{onConflict:'user_id,device_id'});if(r.error)throw r.error;return reply({ok:true});
   }

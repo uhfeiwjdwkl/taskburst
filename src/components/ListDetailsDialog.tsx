@@ -1,3 +1,4 @@
+import { ItemNotificationMenu } from './ItemNotificationMenu';
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -95,6 +96,7 @@ export const ListDetailsDialog = ({ list, open, onClose, onUpdate, onDelete, onA
               </Button>
             </div>
           </DialogHeader>
+          <ItemNotificationMenu entityKey={`list:${list.id}`} />
 
           <div className="space-y-4">
             {/* Description */}

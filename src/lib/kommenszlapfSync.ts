@@ -21,7 +21,7 @@ const qKey = (uid: string) => `kommenszlapf:q:${uid}`;
 const metaKey = (uid: string) => `kommenszlapf:meta:${uid}`;
 const PENDING_QUEUE_KEY_LEGACY = "kommenszlapf:pendingSync";
 
-const SKIP_PREFIXES = ["sb-", "supabase.", "kommenszlapf:", "taskburst-heartbeat"];
+const SKIP_PREFIXES = ["sb-", "supabase.", "kommenszlapf:", "taskburst-heartbeat", "taskburst-push:"];
 /** Ephemeral / device-local keys that must never trigger or travel through sync. */
 const SKIP_EXACT = new Set([
   "taskburst-heartbeat",

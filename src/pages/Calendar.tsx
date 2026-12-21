@@ -1,3 +1,5 @@
+import { DescriptionIndicator } from '@/components/DescriptionIndicator';
+import { ReminderButton } from '@/components/ReminderButton';
 import { BulkAttributeEditor } from '@/components/BulkAttributeEditor';
 import { eventBulkFields, applyBulkPatch } from '@/lib/bulkEditing';
 import { TimeCalculator } from '@/components/TimeCalculator';
@@ -418,6 +420,7 @@ const CalendarPage = () => {
               <p className="text-muted-foreground mt-1">Plan your tasks by date</p>
             </div>
           </div>
+          <ReminderButton />
           <ExportImportButton
             data={events}
             filename={`events-${new Date().toISOString().split('T')[0]}.json`}
@@ -603,7 +606,7 @@ const CalendarPage = () => {
                         >
                           <div className="flex items-center gap-2 mb-1">
                             <Badge variant="secondary" className="text-xs">Event</Badge>
-                            <span className="font-semibold text-sm truncate">{event.title}</span>
+                            <span className="font-semibold text-sm truncate">{event.title}</span><DescriptionIndicator text={event.description} />
                           </div>
                           <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
                             <span className="flex flex-wrap items-center gap-1"><Clock className="h-3 w-3" />{eventTimingLabel(event)}</span>
@@ -719,7 +722,7 @@ const CalendarPage = () => {
                       >
                         <div className="flex items-center justify-between">
                           <div className="flex-1 min-w-0">
-                            <p className="font-medium text-sm truncate">{event.title}</p>
+                            <p className="font-medium text-sm truncate">{event.title}<DescriptionIndicator text={event.description} /></p>
                             <div className="flex gap-2 text-xs text-muted-foreground">
                               <span>{format(parseISO(event.date), 'MMM d, yyyy')}</span>
                               <span className="flex flex-wrap items-center gap-1"><Clock className="h-3 w-3" />{eventTimingLabel(event)}</span>
