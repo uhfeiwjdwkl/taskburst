@@ -41,3 +41,11 @@
 - [x] Device notification controls, opt-in suggestion, multi-time reminder editor and Home/Calendar entry points
 - [x] Global and per-item multiple/custom alert times (default at start)
 - [x] Description indicators on task/subtask cards and calendar event/session cards
+
+## December 22 request
+- [ ] Linked reminders from every item and immediate device queue updates
+- [ ] VAPID dispatcher; scheduling waits for user's interval choice
+- [ ] Description indicators across item cards
+- [ ] Adjustable day-plan/planner page margins and event sizes
+- [ ] Remembered timer/stopwatch wake toggle and temporary Calendar-only wake toggle
+- [ ] Preview, export and rule tests
