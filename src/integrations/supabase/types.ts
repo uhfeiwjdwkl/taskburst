@@ -281,6 +281,14 @@ export type Database = {
         Args: { p_app: string; p_changes: Json; p_device: string }
         Returns: Json
       }
+      taskburst_arm_dispatch: {
+        Args: { p_key: string; p_url: string }
+        Returns: undefined
+      }
+      taskburst_disarm_dispatch: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       taskburst_queue_reminder: {
         Args: { p_reminder: string }
         Returns: undefined
