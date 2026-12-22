@@ -51,7 +51,7 @@ export const ProjectDetailsDialog = ({ open, onClose, project, tasks, onEdit }: 
         <DialogHeader>
           <DialogTitle>{project.title}</DialogTitle>
         </DialogHeader>
-          <ItemNotificationMenu entityKey={`project:${project.id}`} />
+          <ItemNotificationMenu itemTitle={project.title} itemDescription={project.description} entityKey={`project:${project.id}`} />
 
         <div className="space-y-4">
           {project.description && (

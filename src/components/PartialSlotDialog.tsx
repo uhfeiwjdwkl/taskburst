@@ -106,7 +106,7 @@ export const PartialSlotDialog = ({
             <DialogTitle className="flex items-center gap-2"><Clock className="h-4 w-4" />{slot.itemTitle || label}</DialogTitle>
             <DialogDescription>{label}{slot.completed ? ' • Done' : ''}</DialogDescription>
           </DialogHeader>
-          <ItemNotificationMenu entityKey={`partial:${slot.id}`} />
+          <ItemNotificationMenu itemTitle={slot.itemTitle} itemDescription={slot.note} entityKey={`partial:${slot.id}`} />
           <div className="space-y-3 py-2">
             <div className="flex flex-wrap gap-2 text-sm">
               <span className="inline-flex items-center gap-1 rounded-md border px-2 py-1"><CalendarIcon className="h-3 w-3" />{slot.date ? new Date(slot.date + 'T00:00').toLocaleDateString('en-GB') : '—'}</span>

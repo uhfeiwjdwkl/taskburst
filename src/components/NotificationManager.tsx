@@ -21,9 +21,9 @@ export function NotificationManager(){
   const reminderRefresh=()=>{fingerprint='';refresh();};
   const events=['storage','calendarEventsUpdated','partialScheduleUpdated','listItemsUpdated','pushPreferencesUpdated','itemAlertRulesUpdated','tasksUpdated','listsUpdated','assessmentsUpdated','projectsUpdated'];
   events.forEach(e=>window.addEventListener(e,refresh));window.addEventListener('remindersUpdated',reminderRefresh);window.addEventListener('focus',refresh);
-  const check=setInterval(refresh,5000);const rollover=setInterval(reminderRefresh,15*60000);refresh();
+  const rollover=setInterval(reminderRefresh,15*60000);refresh();
   let unsubscribe=()=>{};listenForPush(title=>toast(title,{icon:<Bell className="h-4 w-4"/>})).then(fn=>{if(stopped)fn();else unsubscribe=fn;});
-  return()=>{stopped=true;clearInterval(check);clearInterval(rollover);events.forEach(e=>window.removeEventListener(e,refresh));window.removeEventListener('remindersUpdated',reminderRefresh);window.removeEventListener('focus',refresh);unsubscribe();};
+  return()=>{stopped=true;clearInterval(rollover);events.forEach(e=>window.removeEventListener(e,refresh));window.removeEventListener('remindersUpdated',reminderRefresh);window.removeEventListener('focus',refresh);unsubscribe();};
  },[user?.id]);
  if(!show)return null;
  return <aside className="mx-auto max-w-6xl px-4 mt-3"><div className="border rounded-lg bg-card p-3 text-sm"><div className="flex flex-wrap items-center gap-2"><Bell className="h-4 w-4"/><span className="flex-1">Want reminders for your tasks and events on this device?</span><Button size="sm" variant="outline" onClick={()=>setSettings(!settings)}>Set up notifications</Button><Button size="icon" variant="ghost" aria-label="Dismiss notification suggestion" onClick={()=>{localStorage.setItem('taskburst-push:prompt','dismissed');setShow(false);}}><X className="h-4 w-4"/></Button></div>{settings&&<div className="mt-3"><NotificationSettings initialOpen/></div>}</div></aside>;

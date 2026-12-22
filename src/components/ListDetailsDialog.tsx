@@ -1,3 +1,4 @@
+import { DescriptionIndicator } from '@/components/DescriptionIndicator';
 import { ItemNotificationMenu } from './ItemNotificationMenu';
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -96,7 +97,7 @@ export const ListDetailsDialog = ({ list, open, onClose, onUpdate, onDelete, onA
               </Button>
             </div>
           </DialogHeader>
-          <ItemNotificationMenu entityKey={`list:${list.id}`} />
+          <ItemNotificationMenu itemTitle={list.title} itemDescription={list.description} entityKey={`list:${list.id}`} />
 
           <div className="space-y-4">
             {/* Description */}
@@ -180,7 +181,7 @@ export const ListDetailsDialog = ({ list, open, onClose, onUpdate, onDelete, onA
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className={`font-medium ${item.completed ? 'line-through text-muted-foreground' : ''}`}>
                           {item.title}
-                        </span>
+                        </span><DescriptionIndicator text={item.notes}/>
                         <div className={`h-2 w-2 rounded-full ${getPriorityBadge(item.priority)}`} />
                       </div>
                       

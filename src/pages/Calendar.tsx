@@ -748,6 +748,7 @@ const CalendarPage = () => {
           {selectedDate && (
             <div className="h-[500px]">
               <UniversalDayCalendar
+                screenAwakeControl
                 date={selectedDate}
                 onDateChange={(d) => setSelectedDate(d)}
                 tasks={tasks}

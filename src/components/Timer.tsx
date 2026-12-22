@@ -1,3 +1,4 @@
+import { ScreenAwakeToggle } from './ScreenAwakeToggle';
 import { useState, useEffect, useRef } from 'react';
 import { Play, Pause, RotateCcw, SkipForward, Settings } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -910,6 +911,7 @@ const Timer = ({ onTick, activeTaskId, activeTask, onTaskComplete, onRunningChan
       
       <div className="flex flex-col items-center gap-8">
       <div className="text-center">
+        <ScreenAwakeToggle running={isRunning} remember />
         <div className="flex items-center justify-center gap-2 mb-2">
           <h2 className="text-2xl font-bold">
             {timerMode === 'stopwatch' ? '⏱️ Stopwatch' : (phase === 'focus' ? '🎯 Focus Time' : '☕ Break Time')}

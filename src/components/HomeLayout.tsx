@@ -1,3 +1,4 @@
+import { DescriptionIndicator } from '@/components/DescriptionIndicator';
 import { createContext, useContext, useState, useEffect, useRef, ReactNode, DragEvent, PointerEvent as ReactPointerEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, Trash2, LayoutDashboard, Check, GripVertical, MoveDiagonal2, RotateCcw, ExternalLink, Square } from 'lucide-react';
@@ -146,7 +147,7 @@ function CustomWidget({ kind }: { kind: string }) {
       <Card className="p-4 h-full overflow-auto">
         <button className="font-semibold text-lg mb-2 hover:underline" onClick={() => navigate('/lists')}>{list.name}</button>
         <ul className="space-y-1 text-sm">
-          {items.map((item: any) => <li key={item.id} className={cn(item.completed && 'line-through text-muted-foreground')}>{item.title || item.text || item.name}</li>)}
+          {items.map((item: any) => <li key={item.id} className={cn(item.completed && 'line-through text-muted-foreground')}>{item.title || item.text || item.name} <DescriptionIndicator text={item.notes || item.description}/></li>)}
           {!items.length && <li className="text-muted-foreground">No items</li>}
         </ul>
       </Card>

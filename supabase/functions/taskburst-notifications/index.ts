@@ -9,7 +9,7 @@ const schema=z.discriminatedUnion('action',[
  z.object({action:z.literal('disable'),device_id:z.string().uuid()}),
  z.object({action:z.literal('sync'),device_id:z.string().uuid(),preferences,items:z.array(z.object({entity_key:z.string().min(1).max(250),kind:z.enum(['task','subtask','event','recurring','assessment','list','listItem','partial','timetable','project','reminder']),title:z.string().min(1).max(200),alert_at:z.string().datetime()})).max(2000)}),
  z.object({action:z.literal('list-reminders')}),
- z.object({action:z.literal('save-reminder'),id:z.string().uuid().optional(),title:z.string().trim().min(1).max(200),description:z.string().max(5000),alert_times:z.array(z.string().datetime()).min(1).max(30)}),
+ z.object({action:z.literal('save-reminder'),id:z.string().uuid().optional(),title:z.string().trim().min(1).max(200),description:z.string().max(5000),entity_key:z.string().min(1).max(250).optional(),alert_times:z.array(z.string().datetime()).min(1).max(30)}),
  z.object({action:z.literal('delete-reminder'),id:z.string().uuid()})
 ]);
 const reply=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{...corsHeaders,'Content-Type':'application/json'}});
@@ -28,8 +28,8 @@ Deno.serve(async req=>{
   if(b.action==='list-reminders'){const r=await db.from('taskburst_reminders').select('*').eq('user_id',uid).order('created_at',{ascending:false});if(r.error)throw r.error;return reply({reminders:r.data});}
   if(b.action==='save-reminder'){
    if(b.alert_times.some(t=>new Date(t)<=new Date()))return reply({error:'Alert times must be in the future'},400);
-   const record={user_id:uid,title:b.title,description:b.description,alert_times:[...new Set(b.alert_times)]};
-   const r=b.id?await db.from('taskburst_reminders').update(record).eq('id',b.id).eq('user_id',uid).select().single():await db.from('taskburst_reminders').insert(record).select().single();if(r.error)throw r.error;return reply({reminder:r.data});
+   const record={user_id:uid,title:b.title,description:b.description,entity_key:b.entity_key||null,alert_times:[...new Set(b.alert_times)]};
+   const r=b.id?await db.from('taskburst_reminders').update(record).eq('id',b.id).eq('user_id',uid).select().single():await db.from('taskburst_reminders').insert(record).select().single();if(r.error)throw r.error;const q=await db.rpc('taskburst_queue_reminder',{p_reminder:r.data.id});if(q.error)throw q.error;return reply({reminder:r.data});
   }
   if(b.action==='delete-reminder'){const r=await db.from('taskburst_reminders').delete().eq('id',b.id).eq('user_id',uid);if(r.error)throw r.error;const q=await db.from('taskburst_push_queue').delete().eq('user_id',uid).eq('entity_key',`reminder:${b.id}`).is('sent_at',null);if(q.error)throw q.error;return reply({ok:true});}
   if(b.action==='config')return reply({error:'Invalid request'},400);

@@ -1,0 +1,43 @@
+import { createClient } from 'npm:@supabase/supabase-js@2';
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { z } from 'npm:zod@3';
+import webpush from 'npm:web-push@3.6.7';
+const reply=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{...corsHeaders,'Content-Type':'application/json'}});
+const subscriptionSchema=z.object({endpoint:z.string().url(),keys:z.object({p256dh:z.string().min(1).max(200),auth:z.string().min(1).max(200)})});
+Deno.serve(async req=>{
+ if(req.method==='OPTIONS')return new Response('ok',{headers:corsHeaders});
+ if(req.method!=='POST')return reply({error:'Method not allowed'},405);
+ // The connected-project cron uses its publishable key. It can only trigger due work,
+ // never choose an account, subscription, notification payload or return private rows.
+ if(!req.headers.get('apikey')||req.headers.get('apikey')!==Deno.env.get('SUPABASE_ANON_KEY'))return reply({error:'Invalid scheduler key'},401);
+ const input=z.object({action:z.literal('dispatch')}).strict().safeParse(await req.json().catch(()=>null));
+ if(!input.success)return reply({error:'Invalid request'},400);
+ const publicKey=Deno.env.get('WEB_PUSH_VAPID_PUBLIC_KEY'),privateKey=Deno.env.get('WEB_PUSH_VAPID_PRIVATE_KEY');
+ if(!publicKey||!privateKey)return reply({error:'Push keys are not configured'},503);
+ const db=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+ try {
+  const now=new Date().toISOString();
+  const {data:rows,error}=await db.from('taskburst_push_queue').select('id,device_id,entity_key,title,path,attempts,alert_at').is('sent_at',null).lte('alert_at',now).lte('next_attempt_at',now).lt('attempts',5).order('alert_at').limit(100);
+  if(error)throw error;
+  for(const row of rows||[]){
+   // Claim with optimistic concurrency; overlapping invocations cannot send the same row.
+   const claim=await db.from('taskburst_push_queue').update({attempts:row.attempts+1,next_attempt_at:new Date(Date.now()+10*60000).toISOString()}).eq('id',row.id).eq('attempts',row.attempts).is('sent_at',null).lte('next_attempt_at',now).select('id').maybeSingle();
+   if(claim.error||!claim.data)continue;
+   const {data:device,error:deviceError}=await db.from('taskburst_push_devices').select('token,enabled,preferences,origin').eq('id',row.device_id).single();
+   if(deviceError)continue;
+   if(!device.enabled||!device.preferences?.enabled||device.preferences?.kinds?.[row.entity_key.split(':')[0]]===false||Date.now()-new Date(row.alert_at).getTime()>24*3600000){await db.from('taskburst_push_queue').update({sent_at:now}).eq('id',row.id);continue;}
+   try{
+    const subscription=subscriptionSchema.parse(JSON.parse(device.token));
+    const endpoint=new URL(subscription.endpoint);
+    if(endpoint.protocol!=='https:'||!(['fcm.googleapis.com','updates.push.services.mozilla.com','web.push.apple.com'].includes(endpoint.hostname)||endpoint.hostname.endsWith('.notify.windows.com')))throw new Error('Unsupported subscription');
+    await webpush.sendNotification(subscription,JSON.stringify({title:row.title,body:'TaskBurst reminder',tag:row.id,path:row.path}),{vapidDetails:{subject:'https://task-burst.lovable.app',publicKey,privateKey},TTL:3600,urgency:'high',timeout:10000});
+    await db.from('taskburst_push_queue').update({sent_at:new Date().toISOString()}).eq('id',row.id);
+   }catch(e){
+    const status=(e as {statusCode?:number}).statusCode;
+    if(status===404||status===410){await db.from('taskburst_push_devices').update({enabled:false}).eq('id',row.device_id);await db.from('taskburst_push_queue').update({sent_at:now}).eq('id',row.id);}
+    else await db.from('taskburst_push_queue').update({next_attempt_at:new Date(Date.now()+5*60000).toISOString()}).eq('id',row.id);
+   }
+  }
+  return reply({ok:true});
+ }catch{return reply({error:'Could not process due alerts'},500);}
+});

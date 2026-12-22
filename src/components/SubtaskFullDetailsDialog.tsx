@@ -75,7 +75,7 @@ export const SubtaskFullDetailsDialog = ({
             <X className="h-4 w-4" />
           </Button>
         </DialogHeader>
-          <ItemNotificationMenu entityKey={`subtask:${subtask.id}`} />
+          <ItemNotificationMenu itemTitle={subtask.title} itemDescription={subtask.description} entityKey={`subtask:${subtask.id}`} />
 
         <div className="space-y-4 py-4">
           <div className="flex items-start justify-between gap-2">

@@ -1,3 +1,5 @@
+import { PrintLayoutControls } from './PrintLayoutControls';
+import { DEFAULT_PRINT_LAYOUT } from '@/lib/printLayout';
 import { PlanItem, collectItemsForDate, planItemVisible, planTime as fmt, planDuration as durLabel } from '@/lib/planItems';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
@@ -93,6 +95,7 @@ export function ExportDayPlanDialog({ open, onClose, date }: ExportDayPlanDialog
   const [excluded, setExcluded] = useState<Set<string>>(new Set());
   const previewRef = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
+  const [layout, setLayout] = useState(DEFAULT_PRINT_LAYOUT);
   const [includeTimetable, setIncludeTimetable] = useState(true);
   const [includeRecurring, setIncludeRecurring] = useState(true);
 
@@ -143,7 +146,7 @@ export function ExportDayPlanDialog({ open, onClose, date }: ExportDayPlanDialog
     setBusy(true);
     try {
       if (outputFormat === 'html') {
-        const html = renderStandaloneHtml(parsedDate, clusters, allDaySelected, colour, format12);
+        const html = renderStandaloneHtml(parsedDate, clusters, allDaySelected, colour, format12, layout);
         const blob = new Blob([html], { type: 'text/html' });
         downloadBlob(blob, `${filename}.html`);
       } else {
@@ -164,7 +167,7 @@ export function ExportDayPlanDialog({ open, onClose, date }: ExportDayPlanDialog
           const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
           const pageW = pdf.internal.pageSize.getWidth();
           const pageH = pdf.internal.pageSize.getHeight();
-          const margin = 10;
+          const margin = layout.margin;
           const availW = pageW - margin * 2;
           const imgH = (img.height * availW) / img.width;
           if (imgH <= pageH - margin * 2) {
@@ -225,6 +228,7 @@ export function ExportDayPlanDialog({ open, onClose, date }: ExportDayPlanDialog
               <Label>Date</Label>
               <Input type="date" value={selectedDate} onChange={(e) => setSelectedDate(e.target.value)} />
             </div>
+            <PrintLayoutControls {...layout} onChange={setLayout} />
             <div>
               <Label>Format</Label>
               <RadioGroup value={outputFormat} onValueChange={(v) => setOutputFormat(v as any)} className="flex gap-4 mt-1">
@@ -277,7 +281,7 @@ export function ExportDayPlanDialog({ open, onClose, date }: ExportDayPlanDialog
           <div>
             <Label className="text-xs text-muted-foreground">Preview</Label>
             <div className="border rounded p-2 bg-white overflow-auto max-h-[60vh]">
-              <TimelinePreview ref={previewRef} date={parsedDate} clusters={clusters} allDay={allDaySelected} colour={colour} format12={format12} />
+              <TimelinePreview ref={previewRef} date={parsedDate} clusters={clusters} allDay={allDaySelected} colour={colour} format12={format12} layout={layout} />
             </div>
           </div>
         </div>
@@ -301,18 +305,19 @@ interface TimelinePreviewProps {
   allDay: PlanItem[];
   colour: boolean;
   format12: boolean;
+  layout: typeof DEFAULT_PRINT_LAYOUT;
 }
 
 import { forwardRef } from 'react';
 
 const TimelinePreview = forwardRef<HTMLDivElement, TimelinePreviewProps>(function TimelinePreview(
-  { date, clusters, allDay, colour, format12 }, ref
+  { date, clusters, allDay, colour, format12, layout }, ref
 ) {
-  const boxHeight = 88; // px per item (content-driven fixed for legibility)
+  const boxHeight = layout.eventHeight; // px per item (content-driven fixed for legibility)
   const gap = 8;
 
   return (
-    <div ref={ref} style={{ padding: 16, fontFamily: 'system-ui, -apple-system, sans-serif', color: '#000', background: '#fff', width: 640 }}>
+    <div ref={ref} style={{ padding: 8, fontFamily: 'system-ui, -apple-system, sans-serif', color: '#000', background: '#fff', width: 640 }}>
       <div style={{ borderBottom: '2px solid #000', paddingBottom: 8, marginBottom: 12 }}>
         <div style={{ fontSize: 20, fontWeight: 700 }}>Day Plan</div>
         <div style={{ fontSize: 14 }}>{format(date, 'EEEE, d MMMM yyyy')}</div>
@@ -400,9 +405,10 @@ const TimelinePreview = forwardRef<HTMLDivElement, TimelinePreviewProps>(functio
   );
 });
 
-function renderStandaloneHtml(date: Date, clusters: (PlanItem & { col: number; cols: number })[][], allDay: PlanItem[], colour: boolean, format12: boolean): string {
+function renderStandaloneHtml(date: Date, clusters: (PlanItem & { col: number; cols: number })[][], allDay: PlanItem[], colour: boolean, format12: boolean, layout: typeof DEFAULT_PRINT_LAYOUT): string {
   const style = `
-    body { font-family: system-ui, sans-serif; margin: 24px; color: #000; background: #fff; }
+    @page { size: A4; margin: ${layout.margin}mm; }
+    body { font-family: system-ui, sans-serif; margin: ${layout.margin}mm; color: #000; background: #fff; }
     h1 { font-size: 22px; margin: 0 0 4px; }
     h2 { font-size: 14px; font-weight: 400; margin: 0 0 16px; }
     .cluster { display: flex; gap: 8px; margin-bottom: 16px; }
@@ -430,7 +436,7 @@ function renderStandaloneHtml(date: Date, clusters: (PlanItem & { col: number; c
     const perCol: number[] = Array.from({ length: cols }, () => 0);
     cluster.forEach(it => { perCol[it.col] += 1; });
     const maxCount = Math.max(...perCol, 1);
-    const groupHeight = maxCount * 88 + (maxCount - 1) * 8;
+    const groupHeight = maxCount * layout.eventHeight + (maxCount - 1) * 8;
     const columnItems: (PlanItem & { col: number; cols: number })[][] = Array.from({ length: cols }, () => []);
     cluster.forEach(it => columnItems[it.col].push(it));
     columnItems.forEach(col => col.sort((a, b) => a.startMin - b.startMin));

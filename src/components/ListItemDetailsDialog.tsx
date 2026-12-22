@@ -65,7 +65,7 @@ export const ListItemDetailsDialog = ({ item, open, onClose, onUpdate, onDelete 
         <DialogHeader>
           <DialogTitle>Item Details</DialogTitle>
         </DialogHeader>
-          <ItemNotificationMenu entityKey={`listItem:${item.id}`} />
+          <ItemNotificationMenu itemTitle={item.title} itemDescription={item.notes} entityKey={`listItem:${item.id}`} />
 
         <div className="space-y-4">
           <div>

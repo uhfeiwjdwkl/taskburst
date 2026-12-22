@@ -1,3 +1,4 @@
+import { DescriptionIndicator } from '@/components/DescriptionIndicator';
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Plus, ChevronDown, ChevronRight, Star, Edit, Trash2, Archive as ArchiveIcon, Info } from 'lucide-react';
@@ -198,7 +199,7 @@ const Projects = () => {
                         </CollapsibleTrigger>
                         <div className="flex-1">
                           <div className="flex items-center gap-2">
-                            <CardTitle>{project.title}</CardTitle>
+                            <CardTitle>{project.title}</CardTitle><DescriptionIndicator text={project.description}/>
                             {project.favorite && <Star className="h-4 w-4 fill-primary text-primary" />}
                           </div>
                           {project.description && (

@@ -219,7 +219,7 @@ const TaskDetailsViewDialog = ({ task, open, onClose, onUpdateTask, onEdit, onDe
             </Button>
           </div>
         </DialogHeader>
-          <ItemNotificationMenu entityKey={`task:${task.id}`} />
+          <ItemNotificationMenu itemTitle={task.name} itemDescription={task.description} entityKey={`task:${task.id}`} />
 
         <div className="space-y-4 py-4">
           <div>

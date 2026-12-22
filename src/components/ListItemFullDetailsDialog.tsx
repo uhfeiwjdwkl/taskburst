@@ -28,7 +28,7 @@ export function ListItemFullDetailsDialog({ item, list, open, onClose, onEdit, o
           </div>
           <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close"><X className="h-4 w-4" /></Button>
         </DialogHeader>
-          <ItemNotificationMenu entityKey={`listItem:${item.id}`} />
+          <ItemNotificationMenu itemTitle={item.title} itemDescription={item.notes} entityKey={`listItem:${item.id}`} />
         <div className="space-y-4 py-3">
           <div className="flex items-start justify-between gap-2">
             <h3 className="text-lg font-semibold">{item.title}</h3>

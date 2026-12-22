@@ -1,3 +1,4 @@
+import { DescriptionIndicator } from '@/components/DescriptionIndicator';
 import { ResultPart, emptyResultPart, resolveResultPart, resultNotes } from '@/lib/resultParts';
 import { useState, useEffect } from 'react';
 import { Task, TaskResultPart } from '@/types/task';
@@ -1182,7 +1183,7 @@ export default function Results() {
                     )}
                     <div className="flex items-start justify-between mb-2">
                       <div className="flex-1 min-w-0">
-                        <h3 className="font-semibold truncate">{a.name}</h3>
+                        <h3 className="font-semibold truncate">{a.name} <DescriptionIndicator text={a.description}/></h3>
                         <p className="text-xs text-muted-foreground">{a.assessmentType} • {a.category || 'Uncategorized'}</p>
                       </div>
                       <div className="flex items-center gap-1">

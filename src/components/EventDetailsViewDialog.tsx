@@ -65,7 +65,7 @@ const EventDetailsViewDialog = ({ event, open, onClose, onEdit, onDuplicate, onD
         <DialogHeader>
           <DialogTitle>Event Details</DialogTitle>
         </DialogHeader>
-          <ItemNotificationMenu entityKey={`event:${event.id}`} />
+          <ItemNotificationMenu itemTitle={event.title} itemDescription={event.description} entityKey={`event:${event.id}`} />
 
         <div className="space-y-4 py-4">
           <div>

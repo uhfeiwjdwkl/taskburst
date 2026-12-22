@@ -5,3 +5,8 @@ verify_jwt = false
 
 [functions.delete-account]
 verify_jwt = false
+[functions.taskburst-push-dispatch]
+verify_jwt = false
+
+[functions.taskburst-notifications]
+verify_jwt = false

@@ -234,6 +234,7 @@ export type Database = {
           alert_times: string[]
           created_at: string
           description: string
+          entity_key: string | null
           id: string
           title: string
           updated_at: string
@@ -244,6 +245,7 @@ export type Database = {
           alert_times: string[]
           created_at?: string
           description?: string
+          entity_key?: string | null
           id?: string
           title: string
           updated_at?: string
@@ -253,6 +255,7 @@ export type Database = {
           alert_times?: string[]
           created_at?: string
           description?: string
+          entity_key?: string | null
           id?: string
           title?: string
           updated_at?: string
@@ -277,6 +280,10 @@ export type Database = {
       kommenszlapf_sync_push: {
         Args: { p_app: string; p_changes: Json; p_device: string }
         Returns: Json
+      }
+      taskburst_queue_reminder: {
+        Args: { p_reminder: string }
+        Returns: undefined
       }
       taskburst_replace_push_queue: {
         Args: { p_device: string; p_items: Json }

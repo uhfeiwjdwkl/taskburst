@@ -1,3 +1,4 @@
+import { DescriptionIndicator } from '@/components/DescriptionIndicator';
 import { getStoredFilledIndices, storeFilledIndices } from '@/components/UniversalProgressGrid';
 import { useState } from 'react';
 import { Subtask } from '@/types/subtask';
@@ -234,7 +235,7 @@ export const SubtaskList = ({
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className={`font-medium ${subtask.completed ? 'line-through text-muted-foreground' : ''}`}>
                     {subtask.title}
-                  </span>
+                  </span><DescriptionIndicator text={subtask.description}/>
                   {subtask.priority && (
                     <Badge className={`${priorityColors[subtask.priority]} text-white text-xs`}>
                       P{subtask.priority}

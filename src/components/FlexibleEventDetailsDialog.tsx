@@ -136,7 +136,7 @@ export function FlexibleEventDetailsDialog({
             </Button>
           </div>
         </DialogHeader>
-          <ItemNotificationMenu entityKey={`timetable:${event.id}`} />
+          <ItemNotificationMenu itemTitle={event.title} itemDescription={event.description} entityKey={`timetable:${event.id}`} />
 
         <div className="space-y-4 py-2">
           {/* Title */}

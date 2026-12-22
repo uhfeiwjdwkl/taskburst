@@ -1,3 +1,4 @@
+import { ScreenAwakeToggle } from './ScreenAwakeToggle';
 import { DescriptionIndicator } from './DescriptionIndicator';
 import { useState, useEffect, useMemo, useRef, Fragment } from 'react';
 import { eventTimingLabel, MIN_EVENT_MINUTES, timelinePixelsPerMinute, displayEventMinutes, isCompactEvent } from '@/lib/eventTiming';
@@ -51,6 +52,7 @@ interface UniversalDayCalendarProps {
   onListItemClick?: (item: ListItem, list: List) => void;
   onPartialSlotClick?: (slot: PartialSlot) => void;
   showCard?: boolean;
+  screenAwakeControl?: boolean;
   className?: string;
   selectedTimetableId?: string;
   moveMode?: boolean;
@@ -96,6 +98,7 @@ export const UniversalDayCalendar = ({
   onListItemClick,
   onPartialSlotClick,
   showCard = true,
+  screenAwakeControl = false,
   className,
   selectedTimetableId,
   moveMode = false,
@@ -627,6 +630,7 @@ export const UniversalDayCalendar = ({
 
   const content = (
     <div className="flex flex-col h-full">
+      {screenAwakeControl && <div className="mb-2"><ScreenAwakeToggle /></div>}
       {/* Header with navigation */}
       <div className="flex items-center justify-between mb-3 flex-shrink-0">
         <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setDate(subDays(currentDate, 1))}>
