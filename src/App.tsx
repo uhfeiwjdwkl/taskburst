@@ -1,3 +1,4 @@
+import { NotificationItemTarget } from '@/components/NotificationItemTarget';
 import { NotificationManager } from '@/components/NotificationManager';
 import React, { useState, useEffect, useCallback } from "react";
 import { Toaster } from "@/components/ui/toaster";
@@ -115,6 +116,7 @@ const App = () => {
         <BrowserRouter>
           <Navigation />
           <NotificationManager />
+          <NotificationItemTarget />
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/archive" element={<Archive />} />

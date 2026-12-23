@@ -49,3 +49,9 @@
 - [ ] Adjustable day-plan/planner page margins and event sizes
 - [ ] Remembered timer/stopwatch wake toggle and temporary Calendar-only wake toggle
 - [ ] Preview, export and rule tests
+
+## Current reminder update
+- [ ] All-device reminder delivery, persisted notification inbox and unread state
+- [ ] Bell popup on Home/Calendar, inline Home alerts and editable linked reminders with urgency
+- [ ] Notification item navigation, reminder-only defaults and New Reminder button
+- [ ] Delivery-rule tests, preview checks, deploy and commit

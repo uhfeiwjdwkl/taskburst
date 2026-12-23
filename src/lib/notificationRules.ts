@@ -2,7 +2,7 @@ import { eventOccursOnDate } from './eventUtils';
 export const NOTIFICATION_KINDS = { task: 'Tasks', subtask: 'Subtasks', event: 'Events', recurring: 'Recurring events', assessment: 'Assessments', list: 'Lists', listItem: 'List items', partial: 'Partial sessions', timetable: 'Timetable entries', project: 'Projects', reminder: 'Reminders' };
 export type NotificationKind = keyof typeof NOTIFICATION_KINDS;
 export type NotificationPreferences = { enabled: boolean; leadMinutes: number; offsets?: number[]; allDayTime: string; kinds: Record<NotificationKind, boolean> };
-export const defaultNotificationPreferences: NotificationPreferences = { enabled: false, leadMinutes: 0, offsets: [0], allDayTime: '09:00', kinds: Object.fromEntries(Object.keys(NOTIFICATION_KINDS).map(k => [k,true])) as Record<NotificationKind,boolean> };
+export const defaultNotificationPreferences: NotificationPreferences = { enabled: false, leadMinutes: 0, offsets: [0], allDayTime: '09:00', kinds: Object.fromEntries(Object.keys(NOTIFICATION_KINDS).map(k => [k,k==='reminder'])) as Record<NotificationKind,boolean> };
 export type ItemAlertRule = { mode: 'default' | 'off' | 'offsets' | 'custom'; offsets: number[]; custom: string[] };
 export function readItemAlertRules(): Record<string,ItemAlertRule> {
  try { const p=JSON.parse(localStorage.getItem('itemNotificationRules')||'{}');return p&&typeof p==='object'&&!Array.isArray(p)?p:{}; } catch{return {};}

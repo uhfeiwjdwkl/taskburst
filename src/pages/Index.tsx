@@ -1,3 +1,4 @@
+import { NotificationBell, HomeNotifications } from '@/components/NotificationBell';
 import { ReminderButton } from '@/components/ReminderButton';
 import { BulkAttributeEditor } from '@/components/BulkAttributeEditor';
 import { taskBulkFields, applyBulkPatch } from '@/lib/bulkEditing';
@@ -429,6 +430,7 @@ const Index = () => {
               Export All
             </Button>
             <ImportAllButton onImport={() => window.location.reload()} />
+            <NotificationBell />
             <ReminderButton />
             <Button variant="outline" onClick={() => setAddEventOpen(true)}>
               <Plus className="h-4 w-4 mr-2" />Add Event
@@ -443,6 +445,7 @@ const Index = () => {
           </div>
         </header>
 
+        <HomeNotifications />
         {/* Timer Section with Day Calendar */}
         <HomeLayout>
         <HomeWidget kind="timer">

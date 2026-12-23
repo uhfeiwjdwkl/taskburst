@@ -2,10 +2,10 @@
 self.addEventListener('push', event => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch { data = {title:'TaskBurst reminder'}; }
-  event.waitUntil(self.registration.showNotification(data.title || 'TaskBurst reminder', {
+  event.waitUntil((async () => { await self.registration.showNotification(data.title || 'TaskBurst reminder', {
     body: data.body || '', icon:'/TaskBurst.svg', badge:'/TaskBurst.svg',
-    tag: data.tag, data: {path:data.path || '/calendar'}
-  }));
+    tag: data.tag, actions: data.linked ? [{action:'open-item',title:'Go to item'}] : [{action:'open',title:'View reminder'}], data: {path:data.path || '/'}
+  }); const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true}); for(const client of windows)client.postMessage({type:'taskburst-push',...data}); })());
 });
 self.addEventListener('notificationclick', event => {
   event.notification.close();

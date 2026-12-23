@@ -22,7 +22,7 @@ export function NotificationManager(){
   const events=['storage','calendarEventsUpdated','partialScheduleUpdated','listItemsUpdated','pushPreferencesUpdated','itemAlertRulesUpdated','tasksUpdated','listsUpdated','assessmentsUpdated','projectsUpdated'];
   events.forEach(e=>window.addEventListener(e,refresh));window.addEventListener('remindersUpdated',reminderRefresh);window.addEventListener('focus',refresh);
   const rollover=setInterval(reminderRefresh,15*60000);refresh();
-  let unsubscribe=()=>{};listenForPush(title=>toast(title,{icon:<Bell className="h-4 w-4"/>})).then(fn=>{if(stopped)fn();else unsubscribe=fn;});
+  let unsubscribe=()=>{};listenForPush(title=>{window.dispatchEvent(new Event('notificationInboxUpdated'));toast(title,{icon:<Bell className="h-4 w-4"/>});}).then(fn=>{if(stopped)fn();else unsubscribe=fn;});
   return()=>{stopped=true;clearInterval(rollover);events.forEach(e=>window.removeEventListener(e,refresh));window.removeEventListener('remindersUpdated',reminderRefresh);window.removeEventListener('focus',refresh);unsubscribe();};
  },[user?.id]);
  if(!show)return null;

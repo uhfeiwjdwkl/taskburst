@@ -1,3 +1,4 @@
+import { NotificationBell } from '@/components/NotificationBell';
 import { DescriptionIndicator } from '@/components/DescriptionIndicator';
 import { ReminderButton } from '@/components/ReminderButton';
 import { BulkAttributeEditor } from '@/components/BulkAttributeEditor';
@@ -420,6 +421,7 @@ const CalendarPage = () => {
               <p className="text-muted-foreground mt-1">Plan your tasks by date</p>
             </div>
           </div>
+          <NotificationBell />
           <ReminderButton />
           <ExportImportButton
             data={events}

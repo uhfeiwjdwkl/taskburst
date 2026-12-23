@@ -1,3 +1,4 @@
+import { shouldDeliver, reminderPayload } from '../_shared/reminderDelivery.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3';
@@ -17,7 +18,7 @@ Deno.serve(async req=>{
  const db=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
  try {
   const now=new Date().toISOString();
-  const {data:rows,error}=await db.from('taskburst_push_queue').select('id,device_id,entity_key,title,path,attempts,alert_at').is('sent_at',null).lte('alert_at',now).lte('next_attempt_at',now).lt('attempts',5).order('alert_at').limit(100);
+  const {data:rows,error}=await db.from('taskburst_push_queue').select('id,user_id,device_id,entity_key,kind,title,path,attempts,alert_at').is('sent_at',null).lte('alert_at',now).lte('next_attempt_at',now).lt('attempts',5).order('alert_at').limit(100);
   if(error)throw error;
   for(const row of rows||[]){
    // Claim with optimistic concurrency; overlapping invocations cannot send the same row.
@@ -25,12 +26,19 @@ Deno.serve(async req=>{
    if(claim.error||!claim.data)continue;
    const {data:device,error:deviceError}=await db.from('taskburst_push_devices').select('token,enabled,preferences,origin').eq('id',row.device_id).single();
    if(deviceError)continue;
-   if(!device.enabled||!device.preferences?.enabled||device.preferences?.kinds?.[row.entity_key.split(':')[0]]===false||Date.now()-new Date(row.alert_at).getTime()>24*3600000){await db.from('taskburst_push_queue').update({sent_at:now}).eq('id',row.id);continue;}
+   if(!shouldDeliver(device,row.kind)||Date.now()-new Date(row.alert_at).getTime()>24*3600000){await db.from('taskburst_push_queue').update({sent_at:now}).eq('id',row.id);continue;}
    try{
+    const reminderId=row.kind==='reminder'?row.entity_key.slice('reminder:'.length):null;
+    const reminder=reminderId?(await db.from('taskburst_reminders').select('entity_key,description,urgency').eq('id',reminderId).eq('user_id',row.user_id).maybeSingle()).data:null;
+    if(reminderId&&!reminder){await db.from('taskburst_push_queue').update({sent_at:now}).eq('id',row.id);continue;}
+    const payload=reminderPayload(row.entity_key,reminder);
+    const {entityKey,path}=payload;
+    const inbox=await db.from('taskburst_notifications').upsert({user_id:row.user_id,entity_key:row.entity_key,linked_entity_key:reminder?.entity_key||null,reminder_id:reminderId,title:row.title,description:reminder?.description||'',urgency:reminder?.urgency||'normal',alert_at:row.alert_at},{onConflict:'user_id,entity_key,alert_at',ignoreDuplicates:true});
+    if(inbox.error)throw inbox.error;
     const subscription=subscriptionSchema.parse(JSON.parse(device.token));
     const endpoint=new URL(subscription.endpoint);
     if(endpoint.protocol!=='https:'||!(['fcm.googleapis.com','updates.push.services.mozilla.com','web.push.apple.com'].includes(endpoint.hostname)||endpoint.hostname.endsWith('.notify.windows.com')))throw new Error('Unsupported subscription');
-    await webpush.sendNotification(subscription,JSON.stringify({title:row.title,body:'TaskBurst reminder',tag:row.id,path:row.path}),{vapidDetails:{subject:'https://task-burst.lovable.app',publicKey,privateKey},TTL:3600,urgency:'high',timeout:10000});
+    await webpush.sendNotification(subscription,JSON.stringify({title:row.title,body:`${payload.urgency} · ${payload.description.replace(/<[^>]*>/g,'')||'TaskBurst reminder'}`,tag:`${row.entity_key}:${row.alert_at}`,path,entityKey,urgency:reminder?.urgency||'normal',linked:Boolean(reminder?.entity_key)}),{vapidDetails:{subject:'https://task-burst.lovable.app',publicKey,privateKey},TTL:3600,urgency:payload.urgency==='urgent'?'high':payload.urgency==='low'?'low':'normal',timeout:10000});
     await db.from('taskburst_push_queue').update({sent_at:new Date().toISOString()}).eq('id',row.id);
    }catch(e){
     const status=(e as {statusCode?:number}).statusCode;
@@ -38,6 +46,7 @@ Deno.serve(async req=>{
     else await db.from('taskburst_push_queue').update({next_attempt_at:new Date(Date.now()+5*60000).toISOString()}).eq('id',row.id);
    }
   }
+  await db.rpc('taskburst_disarm_dispatch');
   return reply({ok:true});
  }catch{return reply({error:'Could not process due alerts'},500);}
 });

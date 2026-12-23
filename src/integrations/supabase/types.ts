@@ -135,6 +135,60 @@ export type Database = {
         }
         Relationships: []
       }
+      taskburst_notifications: {
+        Row: {
+          alert_at: string
+          created_at: string
+          description: string
+          entity_key: string
+          id: string
+          linked_entity_key: string | null
+          read_at: string | null
+          reminder_id: string | null
+          title: string
+          updated_at: string
+          urgency: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          alert_at: string
+          created_at?: string
+          description?: string
+          entity_key: string
+          id?: string
+          linked_entity_key?: string | null
+          read_at?: string | null
+          reminder_id?: string | null
+          title: string
+          updated_at?: string
+          urgency?: string
+          user_id: string
+        }
+        Update: {
+          alert_at?: string
+          created_at?: string
+          description?: string
+          entity_key?: string
+          id?: string
+          linked_entity_key?: string | null
+          read_at?: string | null
+          reminder_id?: string | null
+          title?: string
+          updated_at?: string
+          urgency?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "taskburst_notifications_reminder_id_fkey"
+            columns: ["reminder_id"]
+            isOneToOne: false
+            referencedRelation: "taskburst_reminders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       taskburst_push_devices: {
         Row: {
           created_at: string
@@ -238,6 +292,7 @@ export type Database = {
           id: string
           title: string
           updated_at: string
+          urgency: string
           user_id: string
         }
         ComputedFields: never
@@ -249,6 +304,7 @@ export type Database = {
           id?: string
           title: string
           updated_at?: string
+          urgency?: string
           user_id: string
         }
         Update: {
@@ -259,6 +315,7 @@ export type Database = {
           id?: string
           title?: string
           updated_at?: string
+          urgency?: string
           user_id?: string
         }
         Relationships: []
