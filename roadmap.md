@@ -37,21 +37,22 @@
 - [ ] Travel time: dotted, faded, no emoji, in time views
 - [ ] Default task time 0m (setting); stopwatch bar only after first timer use, show spent mins
 
-- [ ] Web push: waiting for VAPID key pair; activate scheduled background dispatcher and verify iOS/Windows delivery
+- [ ] Web push: dispatcher connected; real iOS/Windows receipt requires enabled physical devices
 - [x] Device notification controls, opt-in suggestion, multi-time reminder editor and Home/Calendar entry points
 - [x] Global and per-item multiple/custom alert times (default at start)
 - [x] Description indicators on task/subtask cards and calendar event/session cards
 
 ## December 22 request
 - [ ] Linked reminders from every item and immediate device queue updates
-- [ ] VAPID dispatcher; scheduling waits for user's interval choice
+- [ ] VAPID dispatcher and five-minute scheduling connected; physical-device delivery unverified
 - [ ] Description indicators across item cards
 - [ ] Adjustable day-plan/planner page margins and event sizes
 - [ ] Remembered timer/stopwatch wake toggle and temporary Calendar-only wake toggle
 - [ ] Preview, export and rule tests
 
 ## Current reminder update
-- [ ] All-device reminder delivery, persisted notification inbox and unread state
-- [ ] Bell popup on Home/Calendar, inline Home alerts and editable linked reminders with urgency
-- [ ] Notification item navigation, reminder-only defaults and New Reminder button
-- [ ] Delivery-rule tests, preview checks, deploy and commit
+- [x] All-device reminder queues, persisted notification inbox and unread state
+- [x] Bell popup on Home/Calendar, inline Home alerts and editable linked reminders with urgency
+- [x] Notification item navigation, reminder-only defaults and New Reminder button
+- [x] Delivery-rule tests and mocked preview checks; notification functions deployed
+- [ ] Real iOS/Windows push receipt: requires enabled physical devices and a scheduled reminder
