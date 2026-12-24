@@ -56,3 +56,9 @@
 - [x] Notification item navigation, reminder-only defaults and New Reminder button
 - [x] Delivery-rule tests and mocked preview checks; notification functions deployed
 - [ ] Real iOS/Windows push receipt: requires enabled physical devices and a scheduled reminder
+
+## Item-linked timer sessions
+- [ ] Link every play action to its exact item and retain timer/stopwatch mode in History
+- [ ] Show cumulative item time and clickable task/subtask/session breakdowns
+- [ ] Keep time totals consistent on save, discard, deletion and restore; avoid per-second sync
+- [ ] Rule tests and preview checks

@@ -1,3 +1,4 @@
+import { resolveTimerTarget, TimerTarget } from '@/lib/timerSessions';
 import { NotificationBell, HomeNotifications } from '@/components/NotificationBell';
 import { ReminderButton } from '@/components/ReminderButton';
 import { BulkAttributeEditor } from '@/components/BulkAttributeEditor';
@@ -31,7 +32,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Plus, Archive, Calendar, FolderOpen, History as HistoryIcon, Table, Star, List as ListIcon, Download, Briefcase, ChevronDown, ChevronRight, GripVertical, Search, Trash2, CheckCircle, ChevronLeft, Info, Eye, Edit } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { readArray } from '@/lib/safeStore';
 import { toast } from 'sonner';
 import { playTaskCompleteSound } from '@/lib/sounds';
@@ -65,7 +66,28 @@ const Index = () => {
   const [addDialogOpen, setAddDialogOpen] = useState(false);
   const [addEventOpen, setAddEventOpen] = useState(false);
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
+  const [tasksLoaded, setTasksLoaded] = useState(false);
   const [timerRunning, setTimerRunning] = useState(false);
+  const [timerTarget, setTimerTarget] = useState<TimerTarget | null>(null);
+  const [params, setParams] = useSearchParams();
+  const startItem = (key: string) => {
+    if (timerRunning) { toast.error('Pause and save the current session before selecting another item.'); return; }
+    const target = resolveTimerTarget(key);
+    if (!target) { toast.error('This item is no longer available.'); return; }
+    setTimerTarget(target); setActiveTaskId(key);
+  };
+  useEffect(() => {
+    const start = (event: Event) => startItem((event as CustomEvent<string>).detail);
+    window.addEventListener('startItemTimer', start);
+    return () => window.removeEventListener('startItemTimer', start);
+  }, [timerRunning]);
+  useEffect(() => {
+    const key = params.get('timer');
+    if (key && tasksLoaded) {
+      startItem(key);
+      setParams(previous => { const next = new URLSearchParams(previous); next.delete('timer'); return next; }, { replace: true });
+    }
+  }, [params, tasksLoaded]);
   const [favoriteTimetables, setFavoriteTimetables] = useState<Timetable[]>([]);
   const [favoriteLists, setFavoriteLists] = useState<List[]>([]);
   const [starredListIndex, setStarredListIndex] = useState(0);
@@ -85,7 +107,6 @@ const Index = () => {
   const [timetableEventDetailsOpen, setTimetableEventDetailsOpen] = useState(false);
   const [selectedAssessment, setSelectedAssessment] = useState<Assessment | null>(null);
   const [assessmentDetailsOpen, setAssessmentDetailsOpen] = useState(false);
-  const [tasksLoaded, setTasksLoaded] = useState(false);
   const [calendarListItem, setCalendarListItem] = useState<{ item: ListItem; list: List } | null>(null);
   const [calendarListItemEdit, setCalendarListItemEdit] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -140,7 +161,8 @@ const Index = () => {
       } catch { /* ignore */ }
     };
     window.addEventListener('storage', reload);
-    return () => window.removeEventListener('storage', reload);
+    window.addEventListener('taskTimeUpdated', reload);
+    return () => { window.removeEventListener('storage', reload); window.removeEventListener('taskTimeUpdated', reload); };
   }, []);
 
   // Load favorite timetables
@@ -195,23 +217,7 @@ const Index = () => {
     toast.success('Task updated!');
   };
 
-  const handleStartFocus = (taskId: string) => {
-    setActiveTaskId(taskId);
-    const task = tasks.find(t => t.id === taskId);
-    toast.success(`Starting focus session for: ${task?.name}`);
-  };
-
-  const handleTimerTick = (seconds: number) => {
-    if (activeTaskId) {
-      setTasks(prevTasks =>
-        prevTasks.map(task =>
-          task.id === activeTaskId
-            ? { ...task, spentMinutes: task.spentMinutes + (seconds / 60) }
-            : task
-        )
-      );
-    }
-  };
+  const handleStartFocus = (taskId: string) => startItem(`task:${taskId}`);
 
   const handleDeleteTask = (taskId: string) => {
     const task = tasks.find(t => t.id === taskId);
@@ -387,7 +393,11 @@ const Index = () => {
     setSelectionMode(false);
   };
 
-  const activeTask = tasks.find(t => t.id === activeTaskId) || null;
+  const activeTask = timerTarget ? { ...timerTarget.task,
+    ...(timerTarget.taskId ? tasks.find(t => t.id === timerTarget.taskId) || {} : {}),
+    name: timerTarget.itemName,
+    estimatedMinutes: timerTarget.task.estimatedMinutes,
+  } : tasks.find(t => t.id === activeTaskId) || null;
   const handleHideTask = (taskId: string) => {
     setTasks(tasks.map(t => t.id === taskId ? { ...t, hidden: true } : t));
     toast.success('Task hidden');
@@ -455,14 +465,17 @@ const Index = () => {
             <CurrentScheduledTask tasks={tasks} onUpdateTask={handleUpdateTask} />
             <CurrentEventDisplay />
             <Timer
-              onTick={handleTimerTick} 
+              target={timerTarget} 
               activeTaskId={activeTaskId} 
               activeTask={activeTask}
-              onTaskComplete={handleCompleteTask}
+              onTaskComplete={id => timerTarget?.taskId && handleCompleteTask(timerTarget.taskId)}
               onRunningChange={setTimerRunning}
-              onUpdateTask={handleUpdateTask}
+              onUpdateTask={updated => {
+                if (!timerTarget?.taskId) return;
+                setTasks(previous => previous.map(task => task.id === timerTarget.taskId ? { ...task, progressGridFilled: updated.progressGridFilled, subtasks: updated.subtasks ?? task.subtasks } : task));
+              }}
               tasks={tasks}
-              onSelectTask={setActiveTaskId}
+              onSelectTask={handleStartFocus}
             />
           </div>
 
@@ -492,8 +505,7 @@ const Index = () => {
                 setTimetableEventDetailsOpen(true);
               }}
               onStartSubtask={(subtask, task) => {
-                setActiveTaskId(task.id);
-                toast.success(`Starting focus session for: ${subtask.title}`);
+                startItem(`subtask:${subtask.id}`);
               }}
               onListItemClick={(item, list) => setCalendarListItem({ item, list })}
             />
@@ -608,8 +620,7 @@ const Index = () => {
                                 onDelete={handleDeleteTask}
                                 onUpdateTask={handleUpdateTask}
                                 onStartSubtask={(subtask, parentTask) => {
-                                  setActiveTaskId(parentTask.id);
-                                  toast.success(`Starting focus session for: ${subtask.title}`);
+                                  startItem(`subtask:${subtask.id}`);
                                 }}
                                 onHide={handleHideTask}
                                 onDuplicate={handleDuplicateTask}

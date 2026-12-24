@@ -1,3 +1,4 @@
+import { TimerTarget, commitTimerSession } from '@/lib/timerSessions';
 import { ScreenAwakeToggle } from './ScreenAwakeToggle';
 import { useState, useEffect, useRef } from 'react';
 import { Play, Pause, RotateCcw, SkipForward, Settings } from 'lucide-react';
@@ -38,6 +39,7 @@ const DEFAULT_LONG_BREAK_DURATION = 15; // minutes
 const DEFAULT_LONG_BREAK_INTERVAL = 4; // every 4 sessions
 
 interface TimerProps {
+  target?: TimerTarget | null;
   onTick?: (seconds: number) => void;
   activeTaskId?: string | null;
   activeTask?: Task | null;
@@ -48,7 +50,7 @@ interface TimerProps {
   onSelectTask?: (taskId: string) => void;
 }
 
-const Timer = ({ onTick, activeTaskId, activeTask, onTaskComplete, onRunningChange, onUpdateTask, tasks, onSelectTask }: TimerProps) => {
+const Timer = ({ target, onTick, activeTaskId, activeTask, onTaskComplete, onRunningChange, onUpdateTask, tasks, onSelectTask }: TimerProps) => {
   // Load durations and settings from localStorage
   const [timerMode, setTimerMode] = useState<'countdown' | 'stopwatch'>(() => {
     const settings = localStorage.getItem('appSettings');
@@ -135,7 +137,7 @@ const Timer = ({ onTick, activeTaskId, activeTask, onTaskComplete, onRunningChan
 
   // Calculate task progress
   const taskProgress = activeTask 
-    ? Math.min((activeTask.spentMinutes / activeTask.estimatedMinutes) * 100, 100)
+    ? activeTask.estimatedMinutes > 0 ? Math.min((activeTask.spentMinutes / activeTask.estimatedMinutes) * 100, 100) : 0
     : 0;
 
   // Load timer state from localStorage on mount
@@ -305,8 +307,14 @@ const Timer = ({ onTick, activeTaskId, activeTask, onTaskComplete, onRunningChan
       // User cancelled - save as deleted session for recovery, then rewind task
       const discardedSession: Session = {
         id: Date.now().toString(),
-        taskId: activeTask.id,
-        taskName: activeTask.name,
+        taskId: target?.taskId || (target ? '' : activeTask.id),
+        entityKey: target?.entityKey || `task:${activeTask.id}`,
+        itemName: target?.itemName || activeTask.name,
+        itemKind: target?.itemKind || 'task',
+        underlyingKey: target?.underlyingKey,
+        itemColor: target?.color,
+        timerMode,
+        taskName: target?.taskName || activeTask.name,
         description: 'Discarded session',
         startedAt: currentSessionStartTime?.toISOString(),
         dateEnded: new Date().toISOString(),
@@ -336,8 +344,14 @@ const Timer = ({ onTick, activeTaskId, activeTask, onTaskComplete, onRunningChan
 
     const session: Session = {
       id: Date.now().toString(),
-      taskId: activeTask.id,
-      taskName: activeTask.name,
+      taskId: target?.taskId || (target ? '' : activeTask.id),
+        entityKey: target?.entityKey || `task:${activeTask.id}`,
+        itemName: target?.itemName || activeTask.name,
+        itemKind: target?.itemKind || 'task',
+        underlyingKey: target?.underlyingKey,
+        itemColor: target?.color,
+        timerMode,
+      taskName: target?.taskName || activeTask.name,
       description: sessionNameInput.trim() || undefined,
       startedAt: currentSessionStartTime?.toISOString(),
       dateEnded: new Date().toISOString(),
@@ -348,8 +362,7 @@ const Timer = ({ onTick, activeTaskId, activeTask, onTaskComplete, onRunningChan
       phase: timerMode === 'stopwatch' ? 'focus' : sessionStartPhase,
     };
 
-    const savedSessions = JSON.parse(localStorage.getItem('sessions') || '[]');
-    localStorage.setItem('sessions', JSON.stringify([...savedSessions, session]));
+    commitTimerSession(session);
     setPendingSessionSave(null);
     setShowSessionNameDialog(false);
     setCurrentSessionStartTime(null);
@@ -382,7 +395,7 @@ const Timer = ({ onTick, activeTaskId, activeTask, onTaskComplete, onRunningChan
           }
           
           if (activeTask && phase === 'focus') {
-            const taskCompleted = activeTask.spentMinutes >= activeTask.estimatedMinutes;
+            const taskCompleted = activeTask.estimatedMinutes > 0 && activeTask.spentMinutes >= activeTask.estimatedMinutes;
             if (taskCompleted && newSeconds > 0 && autoEndShownRef.current !== activeTask.id) {
               // Estimated time elapsed — pause and ask
               autoEndShownRef.current = activeTask.id;
@@ -409,7 +422,7 @@ const Timer = ({ onTick, activeTaskId, activeTask, onTaskComplete, onRunningChan
         clearInterval(intervalRef.current);
       }
     };
-  }, [isRunning, seconds, phase, onTick, activeTask, onTaskComplete, onRunningChange]);
+  }, [isRunning, seconds, phase, timerMode, onTick, activeTask, onTaskComplete, onRunningChange]);
 
   const handleStart = () => {
     // Auto-select most important task if none is selected and tasks are available
@@ -461,10 +474,7 @@ const Timer = ({ onTick, activeTaskId, activeTask, onTaskComplete, onRunningChan
   const handleEndEditorSave = (filled: number) => {
     const sessionSaved = saveSession(filled);
     
-    // Only clear session start time if session was actually saved (not pending rewind decision)
-    if (sessionSaved) {
-      setCurrentSessionStartTime(null);
-    }
+    // Preserve start time until the naming/short-session decision has been finalized.
     
     // Handle pending actions
     if (pendingAction === 'skip') {
@@ -480,6 +490,7 @@ const Timer = ({ onTick, activeTaskId, activeTask, onTaskComplete, onRunningChan
       setPendingAction(null);
     } else if (pendingAction === 'reset') {
       setSeconds(phase === 'focus' ? FOCUS_DURATION : BREAK_DURATION + breakBonus);
+      setStopwatchSeconds(0);
       setPendingAction(null);
     }
   };
@@ -507,7 +518,6 @@ const Timer = ({ onTick, activeTaskId, activeTask, onTaskComplete, onRunningChan
     
     setBreakBonus(0);
     setCustomBreakDuration(null);
-    setCurrentSessionStartTime(null);
   };
 
   const handleRewind = () => {
@@ -536,11 +546,13 @@ const Timer = ({ onTick, activeTaskId, activeTask, onTaskComplete, onRunningChan
     }
     setShowRewindOption(false);
     setPendingSessionData(null);
-    setCurrentSessionStartTime(null); // Now clear it after saving
+    // Keep the start timestamp until Save Session.
   };
 
   const handleReset = () => {
-    // Stopwatch reset: stop and zero elapsed time, do not touch session history
+    if (currentSessionStartTime && activeTask) {
+      setIsRunning(false); onRunningChange?.(false); setPendingAction('reset'); setShowEndEditor(true); return;
+    }
     if (timerMode === 'stopwatch') {
       setIsRunning(false);
       onRunningChange?.(false);
@@ -861,22 +873,27 @@ const Timer = ({ onTick, activeTaskId, activeTask, onTaskComplete, onRunningChan
           <AlertDialogHeader>
             <AlertDialogTitle>Delete this session?</AlertDialogTitle>
             <AlertDialogDescription>
-              This session was less than 2 minutes. Confirming will <strong>permanently delete</strong> it — it will be moved to Recently Deleted Sessions and the task progress will be rewound. Cancel to keep working without changes.
+              This session was less than 2 minutes. Confirming will <strong>permanently delete</strong> it — it will be moved to Recently Deleted Sessions and the task progress will be rewound. Choose Save session to retain this time in History.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel onClick={() => {
-              setShowRewindOption(false);
-              setPendingSessionData(null);
-            }}>Cancel</AlertDialogCancel>
+              handleContinueWithoutRewind();
+            }}>Save session</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
                 // Delete: send to deletedSessions and rewind task (same as existing discard logic)
                 if (activeTask && pendingSessionData) {
                   const discardedSession: Session = {
                     id: Date.now().toString(),
-                    taskId: activeTask.id,
-                    taskName: activeTask.name,
+                    taskId: target?.taskId || (target ? '' : activeTask.id),
+        entityKey: target?.entityKey || `task:${activeTask.id}`,
+        itemName: target?.itemName || activeTask.name,
+        itemKind: target?.itemKind || 'task',
+        underlyingKey: target?.underlyingKey,
+        itemColor: target?.color,
+        timerMode,
+                    taskName: target?.taskName || activeTask.name,
                     description: 'Discarded session',
                     startedAt: currentSessionStartTime?.toISOString(),
                     dateEnded: new Date().toISOString(),

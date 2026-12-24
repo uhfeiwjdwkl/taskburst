@@ -2,6 +2,12 @@ export interface Session {
   id: string;
   taskId: string;
   taskName: string;
+  entityKey?: string; // Exact item selected; absent for legacy task-only sessions
+  itemName?: string;
+  itemKind?: string;
+  underlyingKey?: string; // Parent item of a scheduled/partial session
+  itemColor?: string;
+  timerMode?: 'countdown' | 'stopwatch';
   description?: string; // User-defined session description
   startedAt?: string; // ISO string - when session started
   dateEnded: string; // ISO string
