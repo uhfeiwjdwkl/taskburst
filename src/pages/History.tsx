@@ -1,3 +1,4 @@
+import { PageHeading } from '@/components/PageHeading';
 import { sessionKey, adjustTaskTime, notifySessionsChanged } from '@/lib/timerSessions';
 import { itemPath } from '@/lib/reminderLinks';
 import { useState, useEffect } from 'react';
@@ -160,25 +161,9 @@ const History = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="container max-w-4xl mx-auto px-4 py-8">
-        <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
-          <div className="flex items-center gap-4">
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => navigate('/')}
-            >
-              <ArrowLeft className="h-4 w-4" />
-            </Button>
-            <div className="flex-1">
-              <h1 className="text-4xl font-bold bg-gradient-primary bg-clip-text text-transparent">
-                Session History
-              </h1>
-              <p className="text-muted-foreground mt-1">
-                View all your past focus sessions
-              </p>
-            </div>
-          </div>
+      <div className="app-page">
+        <header className="app-page-header">
+          <PageHeading title="Session History" description={<>View all your past focus sessions</>} />
           <div className="flex gap-2 items-center">
             <Select value={groupBy} onValueChange={(v) => setGroupBy(v as 'date' | 'task')}>
               <SelectTrigger className="w-[140px]">

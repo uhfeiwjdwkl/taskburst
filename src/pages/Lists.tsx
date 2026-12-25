@@ -1,3 +1,4 @@
+import { PageHeading } from '@/components/PageHeading';
 import { useState, useEffect, useRef } from 'react';
 import { List } from '@/types/list';
 import { Button } from '@/components/ui/button';
@@ -133,14 +134,9 @@ const Lists = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="container max-w-6xl mx-auto px-4 py-8">
-        <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
-          <div>
-            <h1 className="text-4xl font-bold bg-gradient-primary bg-clip-text text-transparent">
-              Lists
-            </h1>
-            <p className="text-muted-foreground mt-1">Create and manage your to-do lists</p>
-          </div>
+      <div className="app-page">
+        <header className="app-page-header">
+          <PageHeading title="Lists" description={<>Create and manage your to-do lists</>} />
           <div className="flex gap-2">
             <ExportImportButton
               data={lists}
@@ -158,7 +154,7 @@ const Lists = () => {
             />
             <Button
               onClick={() => setAddDialogOpen(true)}
-              className="bg-gradient-primary hover:opacity-90 shadow-glow"
+              
             >
               <Plus className="h-4 w-4 mr-2" />
               New List

@@ -1,3 +1,4 @@
+import { PageHeading } from '@/components/PageHeading';
 import { DescriptionIndicator } from '@/components/DescriptionIndicator';
 import { ResultPart, emptyResultPart, resolveResultPart, resultNotes } from '@/lib/resultParts';
 import { useState, useEffect } from 'react';
@@ -683,9 +684,9 @@ export default function Results() {
   };
 
   return (
-    <div className="container mx-auto p-4 max-w-7xl">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">
-        <h1 className="text-2xl font-bold">Results</h1>
+    <div className="app-page">
+      <div className="app-page-header">
+        <PageHeading title="Results" />
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2">
             <span className="text-sm text-muted-foreground">Default parts:</span>

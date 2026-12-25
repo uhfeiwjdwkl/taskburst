@@ -1,3 +1,5 @@
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { PageHeading } from '@/components/PageHeading';
 import { useState, useEffect } from 'react';
 import { Task } from '@/types/task';
 import { Session } from '@/types/session';
@@ -966,64 +968,15 @@ const RecentlyDeletedUnified = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background p-4 md:p-6">
-      <div className="max-w-6xl mx-auto">
-        <div className="mb-6">
-          <h1 className="text-3xl font-bold mb-2">Recently Deleted</h1>
-          <p className="text-muted-foreground">Items are permanently deleted after 30 days</p>
-        </div>
+    <div className="min-h-screen bg-background">
+      <div className="app-page">
+        <header className="app-page-header"><PageHeading title="Recently Deleted" description="Items are permanently deleted after 30 days" /></header>
 
-        {/* Responsive Tab Navigation */}
-        <div className="mb-6">
-          {isCollapsed ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" className="w-full justify-between">
-                  <span className="flex items-center gap-2">
-                    <Menu className="h-4 w-4" />
-                    {TABS.find(t => t.id === activeTab)?.label} ({getTabCount(activeTab)})
-                  </span>
-                  <ChevronDown className="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-56 bg-background">
-                {TABS.map((tab) => (
-                  <DropdownMenuItem
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={activeTab === tab.id ? 'bg-secondary' : ''}
-                  >
-                    <span className="flex items-center gap-2 w-full">
-                      {'icon' in tab && tab.icon && <tab.icon className="h-4 w-4" />}
-                      {tab.label}
-                      <Badge variant="outline" className="ml-auto text-xs">
-                        {getTabCount(tab.id)}
-                      </Badge>
-                    </span>
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : (
-            <div className="flex flex-wrap gap-2">
-              {TABS.map((tab) => (
-                <Button
-                  key={tab.id}
-                  variant={activeTab === tab.id ? 'default' : 'outline'}
-                  size="sm"
-                  onClick={() => setActiveTab(tab.id)}
-                  className="gap-2"
-                >
-                  {'icon' in tab && tab.icon && <tab.icon className="h-4 w-4" />}
-                  {tab.label}
-                  <Badge variant={activeTab === tab.id ? 'secondary' : 'outline'} className="text-xs">
-                    {getTabCount(tab.id)}
-                  </Badge>
-                </Button>
-              ))}
-            </div>
-          )}
-        </div>
+        <Tabs value={activeTab} onValueChange={value => setActiveTab(value as TabId)} className="mb-6">
+          <TabsList aria-label="Recently deleted sections">
+            {TABS.map(tab => <TabsTrigger key={tab.id} value={tab.id}>{tab.label} ({getTabCount(tab.id)})</TabsTrigger>)}
+          </TabsList>
+        </Tabs>
 
         {/* Tab Content */}
         <div className="space-y-4">

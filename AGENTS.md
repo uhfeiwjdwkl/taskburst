@@ -6,3 +6,6 @@
 - Coordinate Screen Wake Lock requests through useScreenAwake so independent timer/calendar cards never release each other's locks.
 
 - Derive item time breakdowns from saved focus sessions through timerSessions; keep exact item and underlying session links, and commit task time only on session save to avoid per-second account sync.
+
+- Use PageHeading and the app-page/app-page-header styles for main application screens so typography, Home navigation and mobile spacing remain consistent.
+- Merge queued identified collections against their first-write baseline before upload; retain stale acknowledgements for reconciliation so independent offline additions are not discarded.

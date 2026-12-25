@@ -1,3 +1,4 @@
+import { PageHeading } from '@/components/PageHeading';
 import { BulkAttributeEditor } from '@/components/BulkAttributeEditor';
 import { taskBulkFields, applyBulkPatch } from '@/lib/bulkEditing';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -199,25 +200,9 @@ const Archive = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="container max-w-4xl mx-auto px-4 py-8">
-        <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
-          <div className="flex items-center gap-4">
-            <Button
-              variant="outline"
-              onClick={() => navigate('/')}
-            >
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Back
-            </Button>
-            <div>
-              <h1 className="text-4xl font-bold bg-gradient-success bg-clip-text text-transparent">
-                Archive
-              </h1>
-              <p className="text-muted-foreground mt-1">
-                {archivedTasks.length} tasks, {archivedLists.length} lists, {archivedProjects.length} projects
-              </p>
-            </div>
-          </div>
+      <div className="app-page">
+        <header className="app-page-header">
+          <PageHeading title="Archive" description={<>{archivedTasks.length} tasks, {archivedLists.length} lists, {archivedProjects.length} projects</>} />
           <ExportImportButton
             data={archivedTasks}
             filename={`archive-${new Date().toISOString().split('T')[0]}.json`}

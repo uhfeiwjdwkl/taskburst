@@ -1,3 +1,4 @@
+import { mergeQueuedCollection } from "./syncMerge";
 import { supabase } from "@/integrations/supabase/client";
 
 /**
@@ -37,7 +38,7 @@ const PULL_LIMIT = 500;
 const PERIODIC_MS = 15 * 60 * 1000;
 
 type Op = "upsert" | "delete";
-type QueueItem = { key: string; op: Op; ts: string; changeId: string };
+type QueueItem = { key: string; op: Op; ts: string; changeId: string; base?: string | null };
 type Meta = { rev: number; lastSyncAt?: string; bootstrapped?: boolean };
 export type SyncStatus = "syncing" | "synced" | "offline" | "error";
 
@@ -118,9 +119,10 @@ function writeQueue(uid: string, items: QueueItem[]) {
   else rawSet(qKey(uid), JSON.stringify(items));
   emitStatus(undefined);
 }
-function enqueue(uid: string, key: string, op: Op, ts: string) {
+function enqueue(uid: string, key: string, op: Op, ts: string, base?: string | null) {
+  const existing = readQueue(uid).find(x => x.key === key);
   const q = readQueue(uid).filter((x) => x.key !== key); // coalesce per key
-  q.push({ key, op, ts, changeId: newId() });
+  q.push({ key, op, ts, changeId: newId(), base: existing ? existing.base : base });
   writeQueue(uid, q);
 }
 
@@ -275,11 +277,11 @@ function sameValue(prev: string | null, next: string): boolean {
 }
 
 
-function onLocalWrite(key: string, op: Op) {
+function onLocalWrite(key: string, op: Op, base?: string | null) {
   if (!currentUserId) return;
   const ts = new Date().toISOString();
   stampKey(key, ts);
-  enqueue(currentUserId, key, op, ts);
+  enqueue(currentUserId, key, op, ts, base);
   scheduleSync(400);
 }
 
@@ -295,10 +297,11 @@ function installInterceptors() {
     // No-op writes (pages re-saving identical state on mount / navigation)
     // must never queue a change or trigger a sync cycle. Compare semantically so
     // re-serialised-but-equal JSON (key order, whitespace) is also ignored.
+    const previous = this === window.localStorage ? rawGet(key) : null;
     const unchanged =
       this === window.localStorage && shouldSync(key) && sameValue(rawGet(key), value);
     originalSetItem!.call(this, key, value);
-    if (this === window.localStorage && shouldSync(key) && !unchanged) onLocalWrite(key, "upsert");
+    if (this === window.localStorage && shouldSync(key) && !unchanged) onLocalWrite(key, "upsert", previous);
   };
   Storage.prototype.removeItem = function (key: string) {
     const missing = this === window.localStorage && rawGet(key) === null;
@@ -373,7 +376,21 @@ function applyRemoteRow(uid: string, row: RemoteRow, pendingKeys: Set<string>): 
   // Echo of our own change — nothing to do.
   if (row.change_id && ownChangeIds.includes(row.change_id)) return false;
   // A local edit is still waiting to be pushed: local intent wins for now.
-  if (pendingKeys.has(row.key)) return false;
+  if (pendingKeys.has(row.key)) {
+    const queued = readQueue(uid).find(item => item.key === row.key);
+    if (queued?.op === 'upsert' && !row.deleted) {
+      const previous = rawGet(row.key);
+      const merged = mergeQueuedCollection(queued.base, previous, row.value);
+      if (merged !== null) {
+        rawSet(row.key, merged);
+        const ts = new Date().toISOString();
+        stampKey(row.key, ts);
+        writeQueue(uid, readQueue(uid).map(item => item.key === row.key ? { ...item, ts, base: typeof row.value === 'string' ? row.value : JSON.stringify(row.value) } : item));
+        return merged !== previous;
+      }
+    }
+    return false;
+  }
 
   const remoteTime = new Date(row.client_ts).getTime();
   if (localStamp(row.key) > remoteTime) return false; // local copy is newer
@@ -463,7 +480,8 @@ async function push(uid: string) {
     if (error) throw error;
 
     const results: { change_id: string; status: string }[] = Array.isArray(data?.results) ? data.results : [];
-    const acked = new Set(results.map((r) => r.change_id));
+    const acked = new Set(results.filter(r => r.status === 'applied' || r.status === 'duplicate').map(r => r.change_id));
+    const stale = new Set(results.filter(r => r.status === 'stale').map(r => r.change_id));
     for (const r of results) {
       ownChangeIds.push(r.change_id);
     }
@@ -472,6 +490,13 @@ async function push(uid: string) {
     // Compaction: drop acknowledged entries (applied, duplicate or stale).
     queue = readQueue(uid).filter((item) => !acked.has(item.changeId));
     writeQueue(uid, queue);
+    if (stale.size) {
+      // Fetch the winner again and merge; never discard unaccepted local intent.
+      writeQueue(uid, readQueue(uid).map(item => stale.has(item.changeId) ? { ...item, ts: new Date().toISOString(), changeId: newId() } : item));
+      writeMeta(uid, { rev: 0 });
+      rerun = true;
+      return;
+    }
     if (acked.size === 0) break; // avoid a spin if the server acked nothing
   }
 }
@@ -486,7 +511,8 @@ async function bootstrap(uid: string) {
   // A fresh sign-in on this device must never let stale local state (edited
   // while signed out, possibly long ago) overwrite the account. The cloud is
   // authoritative for every key it already holds; local-only keys are merged up.
-  rawRemove(qKey(uid));
+  const pending = readQueue(uid);
+  const pendingKeys = new Set(pending.map(item => item.key));
   const cloudKeys = new Set<string>();
   for (let i = 0; i < 20; i++) {
     const since = readMeta(uid).rev;
@@ -502,8 +528,8 @@ async function bootstrap(uid: string) {
       cloudKeys.add(row.key);
       if (!row.deleted && row.value !== null && row.value !== undefined) {
         const serialized = typeof row.value === "string" ? row.value : JSON.stringify(row.value);
-        rawSet(row.key, serialized);
-        stampKey(row.key, row.client_ts);
+        if (pendingKeys.has(row.key)) applyRemoteRow(uid, row, pendingKeys);
+        else { rawSet(row.key, serialized); stampKey(row.key, row.client_ts); }
       }
       if (row.rev > maxRev) maxRev = row.rev;
     }
@@ -515,7 +541,7 @@ async function bootstrap(uid: string) {
 
   const stamps = readStamps();
   const now = new Date().toISOString();
-  const q: QueueItem[] = [];
+  const q: QueueItem[] = readQueue(uid);
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
     if (!k || !shouldSync(k) || cloudKeys.has(k)) continue;

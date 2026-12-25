@@ -64,3 +64,10 @@
 - [ ] Keep time totals consistent on save, discard, deletion and restore; avoid per-second sync
 - [x] Four timer-session rule tests
 - [ ] Real timer save/restore and remaining card preview checks
+
+## Page consistency and offline sync
+- [ ] Consistent main page headings, Home links, spacing, actions and wrapping tabs
+- [ ] Measured top-navigation sizing with visible mobile controls
+- [ ] Three-way item merging for offline collections and retained stale queues
+- [ ] Regression tests and desktop/mobile preview checks
+- [ ] Explain analytics warning and safe recovery for already lost events

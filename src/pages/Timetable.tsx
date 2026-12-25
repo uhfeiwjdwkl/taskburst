@@ -1,3 +1,4 @@
+import { PageHeading } from '@/components/PageHeading';
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Plus, Star, Trash2, Home, Edit, Eye, ChevronDown, FileDown, Upload, Check, X, Pencil } from "lucide-react";
@@ -278,15 +279,10 @@ const Timetable = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background p-6">
-      <div className="max-w-7xl mx-auto">
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-4">
-            <Button variant="ghost" size="icon" onClick={() => navigate('/')}>
-              <Home className="h-5 w-5" />
-            </Button>
-            <h1 className="text-3xl font-bold">Timetables</h1>
-          </div>
+    <div className="min-h-screen bg-background">
+      <div className="app-page">
+        <div className="app-page-header">
+          <PageHeading title="Timetables" />
           <div className="flex gap-2">
             <ExportImportButton
               data={timetables}

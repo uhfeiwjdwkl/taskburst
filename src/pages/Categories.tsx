@@ -1,3 +1,4 @@
+import { PageHeading } from '@/components/PageHeading';
 import { useState, useEffect, useRef } from 'react';
 import { Task } from '@/types/task';
 import { Card } from '@/components/ui/card';
@@ -357,22 +358,9 @@ const Categories = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="container max-w-6xl mx-auto px-4 py-8">
-        <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
-          <div className="flex items-center gap-4">
-            <Button variant="outline" onClick={() => navigate('/')}>
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Back
-            </Button>
-            <div>
-              <h1 className="text-4xl font-bold bg-gradient-primary bg-clip-text text-transparent">
-                Categories
-              </h1>
-              <p className="text-muted-foreground mt-1">
-                Browse tasks by category - drag tasks between categories
-              </p>
-            </div>
-          </div>
+      <div className="app-page">
+        <header className="app-page-header">
+          <PageHeading title="Categories" description={<>Browse tasks by category - drag tasks between categories</>} />
           <ExportImportButton
             data={tasks}
             filename={`tasks-${new Date().toISOString().split('T')[0]}.json`}

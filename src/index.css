@@ -269,3 +269,15 @@ All colors MUST be HSL.
   .container h2.text-2xl { font-size: 1.25rem; line-height: 1.75rem; }
   nav [class*="rounded-full"] { white-space: nowrap; flex-shrink: 0; }
 }
+
+@layer components {
+  .app-page { @apply mx-auto w-full max-w-6xl min-w-0 px-3 py-5 sm:px-6 sm:py-8; }
+  .app-page-header { @apply mb-6 flex min-w-0 flex-wrap items-center justify-between gap-3 sm:mb-8 sm:gap-4; }
+  .page-heading { @apply flex min-w-0 items-center gap-3; }
+  .page-title { @apply text-2xl font-bold tracking-tight text-foreground sm:text-3xl; }
+  .page-description { @apply mt-1 text-sm text-muted-foreground; }
+  .app-page-header > div:not(.page-heading) { @apply flex-wrap gap-2; }
+  .app-page-header > * { max-width: 100%; min-width: 0; }
+  .app-page [role="tablist"] { display: flex; flex-wrap: wrap; height: auto; justify-content: flex-start; gap: 0.25rem; }
+  .app-page [role="tab"] { flex: 1 0 auto; }
+}

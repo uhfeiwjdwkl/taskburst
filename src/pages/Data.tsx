@@ -1,3 +1,4 @@
+import { PageHeading } from '@/components/PageHeading';
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -300,12 +301,9 @@ const Data = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="max-w-6xl mx-auto p-4 space-y-4">
-        <div className="flex items-center gap-2 flex-wrap">
-          <Button variant="ghost" size="sm" onClick={() => navigate(-1)}>
-            <ArrowLeft className="h-4 w-4 mr-1" /> Back
-          </Button>
-          <h1 className="text-2xl font-bold flex-1">Data editor</h1>
+      <div className="app-page space-y-4">
+        <div className="app-page-header">
+          <PageHeading title="Data editor" />
           <Button variant="outline" size="sm" onClick={undo} disabled={past.length === 0}>
             <Undo2 className="h-4 w-4 mr-1" /> Undo
           </Button>

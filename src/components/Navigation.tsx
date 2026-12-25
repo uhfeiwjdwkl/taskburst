@@ -30,6 +30,8 @@ export function Navigation() {
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [navRows, setNavRows] = useState<1 | 2 | 'dropdown'>(1);
   const navRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const identityRef = useRef<HTMLDivElement>(null);
   const [activeTaskName, setActiveTaskName] = useState<string | null>(null);
   const [todayItems, setTodayItems] = useState<{ id: string; name: string; kind: 'task' | 'event' | 'subtask' }[]>([]);
   const [syncStatus, setSyncStatus] = useState<'syncing' | 'synced' | 'offline' | 'error'>(
@@ -141,32 +143,21 @@ export function Navigation() {
     }
   }, [showSettings]);
 
-  // Calculate nav layout based on available space
+  // Measure the real labels and identity cluster, not an assumed button width.
   useEffect(() => {
     const calculateLayout = () => {
-      if (settings.useDropdownNav) {
-        setNavRows('dropdown');
-        return;
-      }
-
-      const width = window.innerWidth;
-      const visiblePagesCount = settings.pages.filter(p => p.visible).length + 1; // +1 for settings
-      const buttonWidth = 100; // approximate button width
-      const availableWidth = width - 300; // subtract logo/clock area
-      
-      if (availableWidth >= visiblePagesCount * buttonWidth) {
-        setNavRows(1);
-      } else if (availableWidth >= (visiblePagesCount * buttonWidth) / 2) {
-        setNavRows(2);
-      } else {
-        setNavRows('dropdown');
-      }
+      if (settings.useDropdownNav || window.innerWidth < 768) { setNavRows('dropdown'); return; }
+      const available = barRef.current?.clientWidth || window.innerWidth;
+      const identity = identityRef.current?.scrollWidth || 0;
+      const links = navRef.current?.scrollWidth || 0;
+      setNavRows(identity + links + 24 <= available ? 1 : links <= available * 2 && identity + 160 <= available ? 2 : 'dropdown');
     };
-
     calculateLayout();
+    const observer = new ResizeObserver(calculateLayout);
+    for (const element of [barRef.current, identityRef.current, navRef.current]) if (element) observer.observe(element);
     window.addEventListener('resize', calculateLayout);
-    return () => window.removeEventListener('resize', calculateLayout);
-  }, [settings.pages, settings.useDropdownNav]);
+    return () => { observer.disconnect(); window.removeEventListener('resize', calculateLayout); };
+  }, [settings.pages, settings.useDropdownNav, user, activeTaskName, todayItems.length]);
 
   const isActive = (path: string) => location.pathname === path;
 
@@ -225,9 +216,13 @@ export function Navigation() {
   return (
     <>
       <nav className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
-        <div className="container flex flex-col px-4">
-          <div className="flex h-14 items-center">
-            <div className="mr-2 md:mr-4 flex items-center gap-1 sm:gap-2 md:flex-shrink-0 max-md:min-w-0 max-md:flex-1 max-md:overflow-x-auto max-md:[scrollbar-width:none]">
+        <div ref={navRef} aria-hidden="true" className="pointer-events-none invisible fixed left-0 top-0 flex w-max gap-1">
+          {settings.pages.filter(p => p.visible).map(page => <span key={page.id} className="inline-flex items-center px-3 py-2 text-sm font-medium"><span className="mr-2 w-4" />{page.name}</span>)}
+          <span className="px-3 py-2 text-sm font-medium">Settings</span><span className="px-3 py-2 text-sm font-medium">{user ? (profile?.username || user.email) : 'Sign in / Create account'}</span>
+        </div>
+        <div className="mx-auto flex w-full max-w-6xl flex-col px-3 sm:px-6">
+          <div ref={barRef} className="flex min-h-14 items-center gap-2 py-2">
+            <div ref={identityRef} className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 md:flex-none md:flex-nowrap">
               <div className="relative group">
                 <Button
                   variant="ghost"
@@ -400,7 +395,7 @@ export function Navigation() {
 
             {/* Single row navigation - only show when navRows is 1 (fits) */}
             {navRows === 1 && (
-              <div ref={navRef} className="hidden md:flex md:gap-1 flex-wrap">
+              <div className="hidden min-w-0 md:flex md:gap-1">
                 {renderNavButtons(visiblePages)}
               </div>
             )}
@@ -445,10 +440,10 @@ export function Navigation() {
             )}
 
             {/* Mobile Navigation */}
-            <div className="ml-auto md:hidden">
+            <div className="ml-auto shrink-0 md:hidden">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm">
+                  <Button variant="outline" size="sm" aria-label="Navigation">
                     <Menu className="h-5 w-5" />
                   </Button>
                 </DropdownMenuTrigger>
@@ -478,7 +473,7 @@ export function Navigation() {
 
           {/* Two row navigation - second row (when items don't fit in one row) */}
           {navRows === 2 && (
-            <div className="hidden md:flex gap-1 pb-2 flex-wrap justify-start">
+            <div className="hidden md:flex min-w-0 gap-1 pb-2 flex-wrap justify-start">
               {renderNavButtons(visiblePages)}
             </div>
           )}

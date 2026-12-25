@@ -1,3 +1,4 @@
+import { PageHeading } from '@/components/PageHeading';
 import { NotificationBell } from '@/components/NotificationBell';
 import { DescriptionIndicator } from '@/components/DescriptionIndicator';
 import { ReminderButton } from '@/components/ReminderButton';
@@ -407,20 +408,9 @@ const CalendarPage = () => {
 
   return (
     <div ref={fullscreenRoot} className="min-h-screen bg-background overflow-y-auto">
-      <div className="container max-w-6xl mx-auto px-4 py-8">
-        <header className="flex items-center justify-between gap-4 mb-8">
-          <div className="flex items-center gap-4">
-            <Button variant="outline" onClick={() => navigate('/')}>
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Back
-            </Button>
-            <div>
-              <h1 className="text-4xl font-bold bg-gradient-primary bg-clip-text text-transparent">
-                Calendar View
-              </h1>
-              <p className="text-muted-foreground mt-1">Plan your tasks by date</p>
-            </div>
-          </div>
+      <div className="app-page">
+        <header className="app-page-header">
+          <PageHeading title="Calendar" description={<>Plan your tasks by date</>} />
           <NotificationBell />
           <ReminderButton />
           <ExportImportButton

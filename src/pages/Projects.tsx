@@ -1,3 +1,4 @@
+import { PageHeading } from '@/components/PageHeading';
 import { DescriptionIndicator } from '@/components/DescriptionIndicator';
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
@@ -148,12 +149,9 @@ const Projects = () => {
   };
 
   return (
-    <div className="container mx-auto p-6 max-w-7xl">
-      <div className="flex justify-between items-center mb-6">
-        <div>
-          <h1 className="text-3xl font-bold">Projects</h1>
-          <p className="text-muted-foreground">Organize tasks into projects</p>
-        </div>
+    <div className="app-page">
+      <div className="app-page-header">
+        <PageHeading title="Projects" description={<>Organize tasks into projects</>} />
         <div className="flex gap-2">
           <ExportImportButton
             data={projects}

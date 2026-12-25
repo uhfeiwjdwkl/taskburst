@@ -1,3 +1,4 @@
+import { PageHeading } from '@/components/PageHeading';
 import { resolveTimerTarget, TimerTarget } from '@/lib/timerSessions';
 import { NotificationBell, HomeNotifications } from '@/components/NotificationBell';
 import { ReminderButton } from '@/components/ReminderButton';
@@ -420,15 +421,10 @@ const Index = () => {
         <div className="fixed inset-0 bg-black/60 z-40 pointer-events-none" />
       )}
       
-      <div className="container max-w-6xl mx-auto px-4 py-8 relative z-0">
+      <div className="app-page relative z-0">
         {/* Header */}
-        <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
-          <div>
-            <h1 className="text-4xl font-bold bg-gradient-primary bg-clip-text text-transparent">
-              Home
-            </h1>
-            <p className="text-muted-foreground mt-1">Your timer, day and tasks at a glance</p>
-          </div>
+        <header className="app-page-header">
+          <PageHeading title="Home" description={<>Your timer, day and tasks at a glance</>} home={false} />
           <div className="flex flex-wrap gap-2">
             <Button
               variant="outline"
@@ -447,7 +443,7 @@ const Index = () => {
             </Button>
             <Button
               onClick={() => setAddDialogOpen(true)}
-              className="bg-gradient-primary hover:opacity-90 shadow-glow"
+              
             >
               <Plus className="h-4 w-4 mr-2" />
               New Task
