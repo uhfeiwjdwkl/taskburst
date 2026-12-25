@@ -468,7 +468,7 @@ const Index = () => {
               target={timerTarget} 
               activeTaskId={activeTaskId} 
               activeTask={activeTask}
-              onTaskComplete={id => timerTarget?.taskId && handleCompleteTask(timerTarget.taskId)}
+              onTaskComplete={id => timerTarget?.itemKind === 'task' && timerTarget.taskId && handleCompleteTask(timerTarget.taskId)}
               onRunningChange={setTimerRunning}
               onUpdateTask={updated => {
                 if (!timerTarget?.taskId) return;

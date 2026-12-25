@@ -1,3 +1,4 @@
+import { ItemTimeSpent } from './ItemTimeSpent';
 import { DescriptionIndicator } from '@/components/DescriptionIndicator';
 import { List } from '@/types/list';
 import { Card } from '@/components/ui/card';
@@ -26,7 +27,7 @@ export const ListCard = ({ list, onClick, isDragging, onSchedule, onEdit }: List
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
-            <h3 className="font-semibold text-lg truncate">{list.title}</h3><DescriptionIndicator text={list.description || list.notes}/>
+            <h3 className="font-semibold text-lg truncate">{list.title}</h3><DescriptionIndicator text={list.description || list.notes}/><ItemTimeSpent entityKey={`list:${list.id}`} />
             {list.favorite && <Star className="h-4 w-4 fill-yellow-400 text-yellow-400 flex-shrink-0" />}
           </div>
           

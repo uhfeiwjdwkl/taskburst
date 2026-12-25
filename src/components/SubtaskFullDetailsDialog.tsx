@@ -1,3 +1,4 @@
+import { ItemTimeSpent, ItemTimerButton, TaskTimeBreakdown } from './ItemTimeSpent';
 import { ItemNotificationMenu } from './ItemNotificationMenu';
 import { ConfirmDelete } from './ConfirmDeleteButton';
 import { useState } from 'react';
@@ -76,6 +77,7 @@ export const SubtaskFullDetailsDialog = ({
           </Button>
         </DialogHeader>
           <ItemNotificationMenu itemTitle={subtask.title} itemDescription={subtask.description} entityKey={`subtask:${subtask.id}`} />
+          <div className="flex flex-wrap items-center gap-2"><ItemTimeSpent entityKey={`subtask:${subtask.id}`} /><ItemTimerButton entityKey={`subtask:${subtask.id}`} title={subtask.title} label /></div>
 
         <div className="space-y-4 py-4">
           <div className="flex items-start justify-between gap-2">

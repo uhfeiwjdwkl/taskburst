@@ -1,3 +1,4 @@
+import { ItemTimeSpent, ItemTimerButton, TaskTimeBreakdown } from './ItemTimeSpent';
 import { ItemNotificationMenu } from './ItemNotificationMenu';
 import { ResultPartFields } from '@/components/ResultPartFields';
 import { deleteStoredEntity, removeSubtask } from '@/lib/itemDeletion';
@@ -220,6 +221,8 @@ const TaskDetailsViewDialog = ({ task, open, onClose, onUpdateTask, onEdit, onDe
           </div>
         </DialogHeader>
           <ItemNotificationMenu itemTitle={task.name} itemDescription={task.description} entityKey={`task:${task.id}`} />
+          <div className="flex flex-wrap items-center gap-2"><ItemTimeSpent entityKey={`task:${task.id}`} /><ItemTimerButton entityKey={`task:${task.id}`} title={task.name} label /></div>
+          <TaskTimeBreakdown task={task} />
 
         <div className="space-y-4 py-4">
           <div>

@@ -1,3 +1,5 @@
+import { sessionKey, adjustTaskTime, notifySessionsChanged } from '@/lib/timerSessions';
+import { itemPath } from '@/lib/reminderLinks';
 import { useState, useEffect } from 'react';
 import { Session } from '@/types/session';
 import { Task } from '@/types/task';
@@ -64,6 +66,7 @@ const History = () => {
 
   const saveSessions = (updatedSessions: Session[]) => {
     localStorage.setItem('sessions', JSON.stringify(updatedSessions));
+    notifySessionsChanged();
     setSessions(updatedSessions.sort((a: Session, b: Session) => 
       new Date(b.dateEnded).getTime() - new Date(a.dateEnded).getTime()
     ));
@@ -81,18 +84,7 @@ const History = () => {
       const sessionWithDeletedAt = { ...selectedSession, deletedAt: new Date().toISOString() };
       localStorage.setItem('deletedSessions', JSON.stringify([...deletedSessions, sessionWithDeletedAt]));
       
-      // Subtract time from task
-      const tasks = JSON.parse(localStorage.getItem('tasks') || '[]') as Task[];
-      const updatedTasks = tasks.map(task => {
-        if (task.id === selectedSession.taskId) {
-          return {
-            ...task,
-            spentMinutes: Math.max(0, task.spentMinutes - selectedSession.duration)
-          };
-        }
-        return task;
-      });
-      localStorage.setItem('tasks', JSON.stringify(updatedTasks));
+      if (selectedSession.phase === 'focus') adjustTaskTime(selectedSession.taskId, -selectedSession.duration);
       
       // Remove from active sessions
       const updatedSessions = sessions.filter(s => s.id !== selectedSession.id);
@@ -251,12 +243,12 @@ const History = () => {
                                   {session.description || 'Untitled Session'}
                                 </h3>
                                 <p className="text-sm text-muted-foreground">
-                                  Task:{' '}
+                                  {session.timerMode === 'stopwatch' ? 'Stopwatch' : 'Timer'} · {session.itemKind || 'task'}:{' '}
                                   <button
                                     className="underline hover:text-primary transition-colors"
-                                    onClick={() => handleTaskNameClick(session.taskId)}
+                                    onClick={() => navigate(itemPath(sessionKey(session)))}
                                   >
-                                    {session.taskName}
+                                    {session.itemName || session.taskName}
                                   </button>
                                 </p>
                               </div>

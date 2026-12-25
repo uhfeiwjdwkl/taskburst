@@ -1,3 +1,4 @@
+import { ItemTimeSpent, ItemTimerButton, TaskTimeBreakdown } from './ItemTimeSpent';
 import { ItemNotificationMenu } from './ItemNotificationMenu';
 import { List, ListItem } from '@/types/list';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -29,6 +30,7 @@ export function ListItemFullDetailsDialog({ item, list, open, onClose, onEdit, o
           <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close"><X className="h-4 w-4" /></Button>
         </DialogHeader>
           <ItemNotificationMenu itemTitle={item.title} itemDescription={item.notes} entityKey={`listItem:${item.id}`} />
+          <div className="flex flex-wrap items-center gap-2"><ItemTimeSpent entityKey={`listItem:${item.id}`} /><ItemTimerButton entityKey={`listItem:${item.id}`} title={item.title} label /></div>
         <div className="space-y-4 py-3">
           <div className="flex items-start justify-between gap-2">
             <h3 className="text-lg font-semibold">{item.title}</h3>

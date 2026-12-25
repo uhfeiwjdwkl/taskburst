@@ -1,3 +1,4 @@
+import { ItemTimeSpent, ItemTimerButton, TaskTimeBreakdown } from './ItemTimeSpent';
 import { ItemNotificationMenu } from './ItemNotificationMenu';
 import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -66,6 +67,7 @@ export const ListItemDetailsDialog = ({ item, open, onClose, onUpdate, onDelete 
           <DialogTitle>Item Details</DialogTitle>
         </DialogHeader>
           <ItemNotificationMenu itemTitle={item.title} itemDescription={item.notes} entityKey={`listItem:${item.id}`} />
+          <div className="flex flex-wrap items-center gap-2"><ItemTimeSpent entityKey={`listItem:${item.id}`} /><ItemTimerButton entityKey={`listItem:${item.id}`} title={item.title} label /></div>
 
         <div className="space-y-4">
           <div>

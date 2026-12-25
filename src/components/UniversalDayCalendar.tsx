@@ -1,3 +1,4 @@
+import { ItemTimerButton, ItemTimeSpent } from './ItemTimeSpent';
 import { ScreenAwakeToggle } from './ScreenAwakeToggle';
 import { DescriptionIndicator } from './DescriptionIndicator';
 import { useState, useEffect, useMemo, useRef, Fragment } from 'react';
@@ -691,30 +692,8 @@ export const UniversalDayCalendar = ({
             >
               <div className="w-2 h-2 rounded-full" style={{ backgroundColor: item.color || 'hsl(var(--primary))' }} />
               <span className="font-medium truncate">{item.title}</span><DescriptionIndicator text={item.data?.description || item.data?.notes || item.data?.subtask?.description || item.data?.item?.notes || item.data?.slot?.note} />
-              {item.type === 'subtask' && onStartSubtask && (
-                <Button size="sm" variant="ghost" className="ml-auto h-6 px-2" onClick={(e) => {
-                  e.stopPropagation();
-                  onStartSubtask(item.data.subtask, item.data.task);
-                }}>
-                  <Play className="h-3 w-3" />
-                </Button>
-              )}
-              {item.type === 'partial' && onStartSubtask && item.data.subtask && (
-                <Button size="sm" variant="ghost" className="ml-auto h-6 px-2" onClick={(e) => {
-                  e.stopPropagation();
-                  onStartSubtask(item.data.subtask, item.data.parentTask);
-                }}>
-                  <Play className="h-3 w-3" />
-                </Button>
-              )}
-              {item.type === 'partial' && onTaskClick && !item.data.subtask && item.data.task && (
-                <Button size="sm" variant="ghost" className="ml-auto h-6 px-2" onClick={(e) => {
-                  e.stopPropagation();
-                  onTaskClick(item.data.task);
-                }}>
-                  <Play className="h-3 w-3" />
-                </Button>
-              )}
+              {['task', 'subtask', 'partial', 'listItem'].includes(item.type) && <ItemTimerButton entityKey={item.type === 'partial' ? `partial:${item.data.slot.id}` : item.type === 'listItem' ? `listItem:${item.data.item.id}` : item.type === 'subtask' ? `subtask:${item.data.subtask.id}` : `task:${item.data.id}`} title={item.title} />}
+
             </div>
           ))}
         </div>
@@ -842,23 +821,8 @@ export const UniversalDayCalendar = ({
                       {item.title}
                     </span><DescriptionIndicator text={item.data?.description || item.data?.notes || item.data?.subtask?.description || item.data?.item?.notes || item.data?.slot?.note} />
                     {compact && <span className="text-[10px] leading-4 text-muted-foreground flex-shrink-0">{formatTimeTo12Hour(item.time)}</span>}
-                    {item.type === 'subtask' && !item.completed && onStartSubtask && (
-                      <Button size="sm" variant="ghost" className="ml-auto h-5 w-5 p-0 flex-shrink-0" onClick={(e) => {
-                        e.stopPropagation();
-                        onStartSubtask(item.data.subtask, item.data.task);
-                      }}>
-                        <Play className="h-3 w-3" />
-                      </Button>
-                    )}
-                    {item.type === 'partial' && !item.completed && (onStartSubtask || onTaskClick) && (
-                      <Button size="sm" variant="ghost" className="ml-auto h-5 w-5 p-0 flex-shrink-0" onClick={(e) => {
-                        e.stopPropagation();
-                        if (item.data.subtask) onStartSubtask?.(item.data.subtask, item.data.parentTask);
-                        else if (item.data.task) onTaskClick?.(item.data.task);
-                      }}>
-                        <Play className="h-3 w-3" />
-                      </Button>
-                    )}
+                    {['task', 'subtask', 'partial', 'listItem'].includes(item.type) && !item.completed && <ItemTimerButton entityKey={item.type === 'partial' ? `partial:${item.data.slot.id}` : item.type === 'listItem' ? `listItem:${item.data.item.id}` : item.type === 'subtask' ? `subtask:${item.data.subtask.id}` : `task:${item.data.id}`} title={item.title} />}
+
                   </div>
                   {!compact && <div className="text-[10px] leading-[14px] text-muted-foreground truncate" title={item.type === 'event' ? eventTimingLabel(item.data) : undefined}>
                     {item.type === 'event' ? eventTimingLabel(item.data) : `${formatTimeTo12Hour(item.time)}${item.duration !== undefined ? ` • ${item.duration}m` : ''}`}

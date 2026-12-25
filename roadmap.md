@@ -58,7 +58,9 @@
 - [ ] Real iOS/Windows push receipt: requires enabled physical devices and a scheduled reminder
 
 ## Item-linked timer sessions
-- [ ] Link every play action to its exact item and retain timer/stopwatch mode in History
-- [ ] Show cumulative item time and clickable task/subtask/session breakdowns
+- [x] Exact calendar and item-details play targets; timer/stopwatch identities in History
+- [ ] Audit remaining play actions outside calendar and item details
+- [x] Cumulative task/subtask/list card and item-details time; clickable task breakdowns
 - [ ] Keep time totals consistent on save, discard, deletion and restore; avoid per-second sync
-- [ ] Rule tests and preview checks
+- [x] Four timer-session rule tests
+- [ ] Real timer save/restore and remaining card preview checks

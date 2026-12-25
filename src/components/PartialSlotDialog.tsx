@@ -1,3 +1,4 @@
+import { ItemTimeSpent, ItemTimerButton, TaskTimeBreakdown } from './ItemTimeSpent';
 import { ItemNotificationMenu } from './ItemNotificationMenu';
 import { useEffect, useState } from 'react';
 import {
@@ -107,6 +108,7 @@ export const PartialSlotDialog = ({
             <DialogDescription>{label}{slot.completed ? ' • Done' : ''}</DialogDescription>
           </DialogHeader>
           <ItemNotificationMenu itemTitle={slot.itemTitle} itemDescription={slot.note} entityKey={`partial:${slot.id}`} />
+          <div className="flex flex-wrap items-center gap-2"><ItemTimeSpent entityKey={`partial:${slot.id}`} /><ItemTimerButton entityKey={`partial:${slot.id}`} title={slot.itemTitle || 'Scheduled session'} label /></div>
           <div className="space-y-3 py-2">
             <div className="flex flex-wrap gap-2 text-sm">
               <span className="inline-flex items-center gap-1 rounded-md border px-2 py-1"><CalendarIcon className="h-3 w-3" />{slot.date ? new Date(slot.date + 'T00:00').toLocaleDateString('en-GB') : '—'}</span>
